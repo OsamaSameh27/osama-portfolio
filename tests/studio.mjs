@@ -54,6 +54,8 @@ test("upload route checks configuration, account, image type and delivery URL", 
     if (endpoint.includes("accounts:lookup"))
       return Response.json({ users: [{ localId: id }] });
     uploads++;
+    assert.equal(opts.body.get("asset_folder"), "osama-portfolio");
+    assert.equal(opts.body.has("folder"), false);
     assert.match(opts.body.get("signature"), /^[0-9a-f]{64}$/);
     assert.ok(!opts.body.toString().includes("mock-secret"));
     return Response.json({ secure_url: url, format: "jpg" });

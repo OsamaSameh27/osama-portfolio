@@ -34,9 +34,15 @@ export default async function upload(req, res) {
     )
       return fail(400);
     const timestamp = String(Math.floor(Date.now() / 1000));
-    const params = { folder: "osama-portfolio", timestamp };
+    const params = { asset_folder: "osama-portfolio", timestamp };
     const signature = createHash("sha256")
-      .update("folder=" + params.folder + "&timestamp=" + timestamp + secret)
+      .update(
+        "asset_folder=" +
+          params.asset_folder +
+          "&timestamp=" +
+          timestamp +
+          secret,
+      )
       .digest("hex");
     const result = await fetch(
       "https://api.cloudinary.com/v1_1/" +
