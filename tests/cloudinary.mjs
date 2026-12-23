@@ -40,3 +40,48 @@ test("abort when folder missing or privileged key reused", async () => {
   await assert.rejects(grant(input, api), /Create osama/);
   await assert.rejects(grant({ ...input, target: "111" }, api), /distinct/);
 });
+test("401 diagnostics never echo credentials or change any roles", async () => {
+  for (const [message, diagnostic] of [
+    ["unknown cloud name", "Cloud name"],
+    ["Invalid API key", "Admin API key"],
+    ["Invalid API secret", "Admin API secret"],
+    ["unrecognized reason", "Authentication rejected"],
+  ]) {
+    const calls = [];
+    await assert.rejects(
+      grant(
+        input,
+        async (url, options) => {
+          calls.push(options.method);
+          return Response.json(
+            { error: { message: message + " private-info" } },
+            { status: 401 },
+          );
+        },
+        () => {
+          throw Error("unexpected confirmation");
+        },
+      ),
+      (e) =>
+        e.message.includes(diagnostic) && !e.message.includes("private-info"),
+    );
+    assert.deepEqual(calls, ["GET"]);
+  }
+});
+test("reject masked input locally and allow cancellation after successful checks", async () => {
+  await assert.rejects(
+    grant({ ...input, secret: "*****" }, () => assert.fail()),
+    /actual Admin/,
+  );
+  const methods = [];
+  const api = async (url, opts) => {
+    methods.push(opts.method);
+    return Response.json(
+      url.endsWith("/folders")
+        ? { folders: [{ path: "osama-portfolio", external_id: "abcd" }] }
+        : { assignments: [] },
+    );
+  };
+  assert.match(await grant(input, api, async () => false), /Cancelled/);
+  assert.deepEqual(methods, ["GET", "GET"]);
+});
