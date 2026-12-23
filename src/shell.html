@@ -30,5 +30,31 @@
     <span>© Osama Sameh</span><a target="_blank" [href]="gh">GitHub ↗</a
     ><a target="_blank" [href]="li">LinkedIn ↗</a
     ><a routerLink="/" fragment="home">{{ tr(labels[0]) }} ↑</a>
+
+    @if (metrics.visible()) {
+      @if (metrics.choice() === null) {
+        <div class="analytics-choice">
+          <span>{{
+            tr(
+              "Allow Google Analytics to measure visits and clicks?|تسمح باستخدام Google Analytics لقياس الزيارات والضغطات؟"
+            )
+          }}</span>
+          <button (click)="metrics.choose(false)">
+            {{ tr("Decline|رفض") }}
+          </button>
+          <button class="btn main" (click)="metrics.choose(true)">
+            {{ tr("Allow|سماح") }}
+          </button>
+        </div>
+      } @else {
+        <button (click)="metrics.choose(metrics.choice() !== 'yes')">
+          {{
+            metrics.choice() === "yes"
+              ? tr("Disable analytics|إيقاف الإحصائيات")
+              : tr("Enable analytics|تفعيل الإحصائيات")
+          }}
+        </button>
+      }
+    }
   </footer>
 }

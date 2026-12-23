@@ -1,3 +1,4 @@
+import { Metrics } from "./metrics";
 import { Portfolio } from "./content";
 import {
   Component,
@@ -60,6 +61,7 @@ export class Locale {
   }
 }
 class Page {
+  metrics = inject(Metrics);
   site = inject(Portfolio);
   l = inject(Locale);
   tr = (s: string) => this.l.text(s);
@@ -115,12 +117,14 @@ class Home extends Page {
     });
   }
   open(mode: number, service?: string) {
+    this.metrics.track(mode === -1 ? "resume_view" : "contact_open");
     this.mode = mode;
     this.prefill = service ? this.tr(service) + " — " : "";
     this.modal.nativeElement.showModal();
   }
   draft(event: Event, name: string, message: string) {
     event.preventDefault();
+    this.metrics.track("email_draft");
     location.href =
       "mailto:" +
       this.mail +
@@ -201,6 +205,11 @@ export class App extends Page {
       }
     });
     afterNextRender(() => this.spy());
+  }
+  @HostListener("document:click", ["$event"])
+  onDownload(event: MouseEvent) {
+    if (event.target instanceof Element && event.target.closest("a[download]"))
+      this.metrics.track("file_download");
   }
   @HostListener("window:scroll") @HostListener("window:resize") spy() {
     if (!document.getElementById("home")) return this.active.set(1);

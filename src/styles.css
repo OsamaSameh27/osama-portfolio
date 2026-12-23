@@ -1549,3 +1549,14 @@ section {
 header {
   border-radius: min(var(--corner, 18px), 14px);
 }
+.analytics-choice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  width: 100%;
+  padding-block: 14px;
+}
+.analytics-choice span {
+  margin-inline-end: auto;
+}

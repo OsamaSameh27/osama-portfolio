@@ -36,8 +36,12 @@ Copy .env.example to .env.local for local settings. npm start and npm run build 
 
 1. In a dedicated Firebase project, register a web app and enable email/password authentication. Create the owner account. Create a default Firestore database in production mode.
 2. Using the console, add a document to admins with the owner UID as its document ID and a label field. Existence grants edit access. Deploy the rules in firestore.rules to that project before enabling the editor. The portfolio/public document is public and should contain only published copy and image URLs.
-3. Configure all three FIREBASE web variables for the frontend. The studio uses in-memory sign-in. Refreshing requires signing in again. Save overwrites the public document. Existing static project content remains the fallback and initial HTML until a browser loads saved settings.
+3. For osama-portfolio-2fa6d, run `npm run setup:firebase` and paste only the web apiKey from the Firebase console. Restart npm start. The project ID, app ID and measurement ID already have defaults. Keep FIREBASE_API_KEY unset for browser-only editing. On Vercel set FIREBASE_API_KEY in environment variables. The studio uses in-memory sign-in. Refreshing requires signing in again. Save overwrites the public document. Existing static project content remains the fallback and initial HTML until a browser loads saved settings.
 4. Set FIREBASE_ADMIN_UID to the same owner UID on Vercel. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET there, then rebuild. The upload handler uses the owner token and accepts JPEG, PNG and WebP up to 2 MB from the editor. Uploads happen on selection, so discarding a draft does not remove uploaded assets. Plain ng serve does not execute Vercel functions. Test connected uploads with a Vercel preview.
 5. To remove access, remove the admin document and unset the server UID then redeploy.
 
-Contact opens the visitor's email app. The service demos are illustrative. Analytics, adding new project routes through the studio and server-side messaging are not included.
+Contact opens the visitor's email app. The service demos are illustrative. Adding new project routes through the studio and server-side messaging are not included.
+
+## Analytics
+
+On public HTTPS pages, visitors can opt in or out in the footer. No Analytics SDK is started on loopback or on direct studio visits. Page views follow route changes, not in-page anchors. Custom events distinguish opening the résumé, requesting a mail draft, opening a contact form, visiting a live project and opening project code. File download clicks require an actual anchor with a download attribute. When configuring the Google Analytics stream, disable automatic browser history pageviews to prevent double counting.

@@ -13,13 +13,13 @@
       <div class="links">
         @if(p.url){<a
           class="btn main"
-          [href]="p.url"
+          [href]="p.url" (click)="metrics.track('project_live')"
           target="_blank"
           rel="noopener"
           >{{tr('View live|فتح الموقع')}} ↗</a
         >} @if(p.repo){<a
           class="btn"
-          [href]="gh+'/'+p.repo"
+          (click)="metrics.track('project_code')" [href]="gh+'/'+p.repo"
           target="_blank"
           rel="noopener"
           >GitHub ↗</a
