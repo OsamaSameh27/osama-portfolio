@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.angular/
+.openai/
+out-tsc/
+.env*
+*.log
