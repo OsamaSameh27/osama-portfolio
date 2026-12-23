@@ -1385,7 +1385,7 @@ section {
   --fade: 270deg;
 }
 .hero h1 {
-  max-width: 5.6ch;
+  max-width: none;
 }
 @media (max-width: 760px) {
   .hero h1 {
@@ -1528,3 +1528,6 @@ section {
     transition: none !important;
   }
 }
+
+.hero h1 span { white-space: nowrap; }
+@media (min-width:761px){.hero h1 span{display:block}}
