@@ -1,7 +1,7 @@
 import { initializeApp } from "firebase/app";
 import { doc, getDoc, getFirestore, setDoc } from "firebase/firestore/lite";
 import { settings } from "./runtime-config";
-const app = initializeApp(settings.firebase);
+export const app = initializeApp(settings.firebase);
 const db = getFirestore(app);
 const page = doc(db, "portfolio/public");
 export async function read() {

@@ -65,7 +65,7 @@ export class Portfolio {
   content = signal(defaults);
   ready = signal(false);
   failed = signal(false);
-  cloud = !!settings.firebase.projectId;
+  cloud = !!settings.firebase.apiKey;
   local =
     !this.cloud &&
     typeof window !== "undefined" &&
