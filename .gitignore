@@ -5,3 +5,5 @@ dist/
 out-tsc/
 .env*
 *.log
+!.env.example
+src/runtime-config.ts
