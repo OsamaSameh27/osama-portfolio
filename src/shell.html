@@ -1,0 +1,28 @@
+<header>
+  <a routerLink="/" fragment="home" class="logo" dir="ltr">OS<b>.</b></a
+  ><span id="current">{{tr(labels[active()])}}</span>
+  <nav [class.open]="menu">
+    @for(id of nav;track id){<a
+      routerLink="/"
+      [fragment]="id"
+      [attr.aria-current]="active()===$index?'location':null"
+      (click)="menu=false"
+      >{{tr(labels[$index])}}</a
+    >}
+  </nav>
+  <button id="lang" (click)="l.toggle()">{{tr('عربي|English')}}</button
+  ><button
+    id="menu"
+    aria-label="Menu"
+    [attr.aria-expanded]="menu"
+    (click)="menu=!menu"
+  >
+    ☰
+  </button>
+</header>
+<main><router-outlet /></main>
+<footer>
+  <span>© Osama Sameh</span><a target="_blank" [href]="gh">GitHub ↗</a
+  ><a target="_blank" [href]="li">LinkedIn ↗</a
+  ><a routerLink="/" fragment="home">{{tr(labels[0])}} ↑</a>
+</footer>

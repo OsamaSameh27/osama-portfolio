@@ -13,16 +13,22 @@
             "index": "src/index.html",
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.json",
-            "assets": [{ "glob": "**/*", "input": "public" }],
-            "styles": ["src/styles.css"],
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              }
+            ],
+            "styles": [
+              "src/styles.css"
+            ],
             "server": "src/main.server.ts",
             "outputMode": "static",
-            "prerender": {
-              "discoverRoutes": false,
-              "routesFile": "routes.txt"
-            },
             "optimization": {
-              "styles": { "inlineCritical": false, "minify": true },
+              "styles": {
+                "inlineCritical": false,
+                "minify": true
+              },
               "scripts": true,
               "fonts": false
             }
@@ -30,7 +36,9 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
-          "options": { "buildTarget": "portfolio:build" }
+          "options": {
+            "buildTarget": "portfolio:build"
+          }
         }
       }
     }

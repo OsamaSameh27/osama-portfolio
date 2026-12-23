@@ -1,0 +1,181 @@
+<section id="home" class="hero">
+  <div>
+    <span class="eyebrow"
+      >{{tr('Frontend Developer · Port Said, Egypt|مطوّر واجهات أمامية · بورسعيد،
+      مصر')}}</span
+    >
+    <h1>{{tr('Osama Sameh|أسامة سامح')}}<b>.</b></h1>
+    <p>
+      {{tr('I build Angular applications for teams that need bookings, live
+      dashboards and bilingual customer experiences.|أطوّر تطبيقات Angular لأنظمة
+      الحجز ولوحات المتابعة اللحظية وخدمة العملاء بالعربية والإنجليزية.')}}
+    </p>
+    <div class="links">
+      <a class="btn main" routerLink="/" fragment="work"
+        >{{tr('Explore my work|تصفّح أعمالي')}} ↓</a
+      ><button class="btn" (click)="open(-1)">
+        {{tr('View résumé|السيرة الذاتية')}} ↗
+      </button>
+    </div>
+  </div>
+  <img
+    class="portrait"
+    alt="Osama Sameh"
+    width="1122"
+    height="1402"
+    src="/images/osama.webp"
+  />
+</section>
+<section id="work">
+  <h2>{{tr('Selected work|أعمال مختارة')}}<b>.</b></h2>
+  <div class="workgrid">
+    @for(p of projects;track p.slug){
+    <a class="case" [routerLink]="['/projects',p.slug]"
+      ><div class="frame">
+        <img
+          [src]="image(p.slug==='dawrak'&&l.arabic()?'daw-ar':p.cover)"
+          [alt]="p.name"
+          loading="lazy"
+        />
+      </div>
+      <div class="row">
+        <h3>{{p.name}}</h3>
+        <span>↗</span>
+      </div>
+      <p>{{tr(p.sub)}}</p>
+      <span class="meta"
+        >{{p.stack.length?p.stack.slice(0,2).join(' · '):tr('Team
+        contribution|مشاركة ضمن فريق')}}</span
+      ></a
+    >}
+  </div>
+</section>
+<section id="about" class="scene">
+  <h2>{{tr('About me|نبذة عنّي')}}<b>.</b></h2>
+  <p>
+    {{tr('I’m Osama Sameh, a frontend developer based in Port Said, Egypt. I
+    work with Angular and TypeScript to build web applications in Arabic and
+    English.|أنا أسامة سامح، مطوّر واجهات أمامية من بورسعيد، مصر. أستخدم Angular
+    وTypeScript لبناء تطبيقات ويب بالعربية والإنجليزية.')}}
+  </p>
+  <p>
+    {{tr('My work focuses on tasks where a small interface decision matters. Can
+    a student tell if their place is confirmed? Can a customer switch languages
+    without restarting a booking? I build the forms, state management and API
+    connections behind those interactions.|أركّز على التفاصيل التي تؤثر في إتمام
+    المهمة. هل يعرف الطالب إن كان اشتراكه قد تأكّد؟ هل يستطيع العميل تغيير اللغة
+    دون إعادة الحجز من البداية؟ أطوّر النماذج وأدير حالة التطبيق وأربط الواجهة
+    بالبيانات لتحقيق ذلك.')}}
+  </p>
+  <div class="skills">
+    @for(skill of ['Angular','TypeScript','RxJS','Signals','Firebase','REST
+    APIs','Sass','Git'];track skill){<span>{{skill}}</span>}
+  </div>
+  <div class="links">
+    <a class="btn main" target="_blank" [href]="li">LinkedIn ↗</a
+    ><a class="btn" target="_blank" [href]="gh">GitHub ↗</a>
+  </div>
+</section>
+<section id="experience">
+  <div>
+    <h2>{{tr('Experience|الخبرة')}}<b>.</b></h2>
+    <p>
+      {{tr('Independent projects, client work and technical training.|مشاريع
+      مستقلة وأعمال للعملاء وتدريب تقني.')}}
+    </p>
+    <br />
+  </div>
+  <div class="timeline">
+    @for(j of jobs;track j[1]){
+    <article>
+      <span class="meta">{{tr(j[0])}}</span>
+      <h3>{{tr(j[1])}}</h3>
+      <strong>{{tr(j[2])}}</strong>
+      <p>{{tr(j[3])}}</p>
+      @if($first){<a routerLink="/projects/etqan"
+        >{{tr('Explore Etqan|استكشف إتقان')}} ↗</a
+      >}
+    </article>
+    }
+  </div>
+</section>
+<section id="services">
+  <h2>{{tr('Services|الخدمات')}}<b>.</b></h2>
+  <div class="offerings">
+    @for(start of [0,4];track start){
+    <div>
+      @for(s of services.slice(start,start+4);track s[1]){
+      <details name="services" [open]="start+$index===4">
+        <summary>
+          <svg viewBox="0 0 24 24"><path [attr.d]="s[0]" /></svg>{{tr(s[1])}}
+        </summary>
+        <p>{{tr(s[2])}}</p>
+        <div class="try" [sample]="start+$index" [arabic]="l.arabic()"></div>
+        <button class="sub" (click)="open(0,s[1])">
+          {{tr('Discuss this service|ناقش الخدمة')}} ↗
+        </button>
+      </details>
+      }
+    </div>
+    }
+  </div>
+</section>
+<section id="contact" class="scene">
+  <h2>{{tr('Let’s work|لنعمل')}}<br />{{tr('together|معًا')}}<b>.</b></h2>
+  <p>
+    {{tr('Have a project in mind or a frontend role on your team? Tell me what
+    you’re building.|عندك مشروع أو فرصة عمل في فريقك؟ احكي لي عن المنتج اللي
+    بتطوّره.')}}
+  </p>
+  <a dir="ltr" style="justify-self: start" [href]="'mailto:'+mail"
+    >{{mail}} ↗</a
+  >
+  <div class="links">
+    @for(label of labels;track label){<button
+      class="btn"
+      [class.main]="$first"
+      (click)="open($index)"
+    >
+      {{tr(label)}}</button
+    >}
+  </div>
+</section>
+<dialog #modal>
+  <div class="row">
+    <span class="tag">OS<b>.</b></span
+    ><button aria-label="Close" (click)="modal.close()">✕</button>
+  </div>
+  <div id="detail">
+    @if(mode===-1){
+    <h2>{{tr('Osama Sameh|أسامة سامح')}}<b>.</b></h2>
+    <h3>
+      {{tr('Frontend Developer · Port Said, Egypt|مطوّر واجهات أمامية · بورسعيد،
+      مصر')}}
+    </h3>
+    @for(j of jobs;track j[1]){
+    <p><strong>{{tr(j[1])}}</strong> · {{tr(j[0])}}<br />{{tr(j[2])}}</p>
+    }
+    <div class="links">
+      <a class="btn main" [href]="li">LinkedIn ↗</a
+      ><a class="btn" [href]="'mailto:'+mail">{{mail}}</a>
+    </div>
+    } @else{
+    <h2>{{tr(labels[mode])}}<b>.</b></h2>
+    <form (submit)="draft($event,sender.value,message.value)">
+      <label
+        >{{tr('Your name|اسمك')}}<input required type="text" #sender /></label
+      ><label
+        >{{tr('Message|الرسالة')}}<textarea
+          required
+          rows="4"
+          #message
+          [value]="prefill"
+          [placeholder]="mode===2?tr('Suggested date and time|اليوم والوقت المناسب'):''"
+        ></textarea></label
+      ><button class="btn main">
+        {{tr('Open email draft|فتح مسودة بريد')}} ↗
+      </button>
+    </form>
+    }
+  </div>
+</dialog>
