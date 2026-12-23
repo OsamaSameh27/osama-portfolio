@@ -69,7 +69,7 @@
             <button (click)="panel.set(1)">Edit introduction →</button>
           </div>
           <img
-            [src]="draft().portrait || '/images/osama.webp'"
+            [src]="draft().portrait || '/images/osama-portrait.webp'"
             alt="Osama Sameh"
           />
         </div>
@@ -172,7 +172,7 @@
               class="media"
               [src]="
                 profile
-                  ? draft().portrait || '/images/osama.webp'
+                  ? draft().portrait || '/images/osama-portrait.webp'
                   : item.cover ||
                     '/images/' +
                       p.cover +
