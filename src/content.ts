@@ -72,6 +72,10 @@ export class Portfolio {
     ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
   constructor() {
     afterNextRender(() => {
+      if (this.local)
+        window.addEventListener("storage", (event) => {
+          if (event.key === localKey) void this.load();
+        });
       void this.load();
     });
   }

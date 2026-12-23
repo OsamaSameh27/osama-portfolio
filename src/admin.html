@@ -1,0 +1,218 @@
+<div dir="ltr" class="studio" [style.--accent]="draft().accent">
+  @if (!site.ready()) {
+    <p>Loading studio…</p>
+  } @else if (!site.cloud && !site.local) {
+    <div class="gate">
+      <h2>Studio offline</h2>
+      <a routerLink="/">← Portfolio</a>
+    </div>
+  } @else if (!site.local && !session()) {
+    <form class="gate" (submit)="enter($event, email.value, pw)">
+      <a routerLink="/">← Portfolio</a>
+      <h2>Studio sign in<b>.</b></h2>
+      <label
+        >Email<input
+          type="email"
+          autocomplete="username"
+          #email
+          required /></label
+      ><label
+        >Password<input
+          type="password"
+          autocomplete="current-password"
+          #pw
+          required
+      /></label>
+      <button class="primary" [disabled]="busy()">Sign in →</button>
+      <p role="status">{{ notice() }}</p>
+    </form>
+  } @else {
+    <aside>
+      <a class="brand" routerLink="/">OS<b>.</b> <small>STUDIO</small></a>
+      <div>
+        @for (name of names; track name) {
+          <button
+            [class.chosen]="panel() === $index"
+            (click)="panel.set($index)"
+          >
+            <small>0{{ $index + 1 }}</small
+            >{{ name }}
+          </button>
+        }
+      </div>
+      <a routerLink="/" target="_blank">Open portfolio ↗</a>
+      @if (session()) {
+        <button (click)="exit()">Sign out</button>
+      }
+    </aside>
+    <div class="workspace">
+      <div class="bar">
+        <span class="status">{{
+          site.local
+            ? "Local preview · this browser only"
+            : "Connected · Firestore"
+        }}</span>
+        <div>
+          <button (click)="reset()" [disabled]="busy()">Discard edits</button
+          ><button
+            class="primary"
+            [disabled]="busy() || site.failed()"
+            (click)="save()"
+          >
+            {{ busy() ? "Working…" : site.local ? "Save locally" : "Publish" }}
+          </button>
+        </div>
+      </div>
+      <h1>{{ names[panel()] }}<b>.</b></h1>
+      @if (site.failed()) {
+        <p role="alert">
+          Could not load content. Saving is paused.
+          <button (click)="site.load()">Retry</button>
+        </p>
+      }
+      <p role="status">{{ notice() }}</p>
+      @if (panel() === 0) {
+        <div class="summary">
+          <div>
+            <small>PORTFOLIO</small>
+            <h3>Osama Sameh</h3>
+            <p>Frontend Developer · Port Said</p>
+            <button (click)="panel.set(1)">Edit introduction →</button>
+          </div>
+          <img
+            [src]="draft().portrait || '/images/osama.webp'"
+            alt="Osama Sameh"
+          />
+        </div>
+        <h3>
+          Projects <small> / {{ projects.length }}</small>
+        </h3>
+        @for (p of projects; track p.slug) {
+          <button
+            class="projectRow"
+            (click)="selected.set($index); panel.set(2)"
+          >
+            <img
+              [src]="
+                draft().items[$index].cover ||
+                '/images/' + p.cover + (p.slug === 'herfa' ? '.webp' : '.jpg')
+              "
+              alt=""
+            /><strong>{{ p.name }}</strong
+            ><span>{{ draft().items[$index].sub.split("|")[0] }}</span
+            ><span>Edit ↗</span>
+          </button>
+        }
+      } @else if (panel() === 3) {
+        <div class="edit">
+          <div>
+            <label
+              >Accent
+              <input
+                type="color"
+                #color
+                [value]="draft().accent"
+                (input)="patch({ accent: color.value })"
+            /></label>
+            <label
+              >Corner radius · {{ draft().radius }} px<input
+                type="range"
+                min="0"
+                max="34"
+                #radius
+                [value]="draft().radius"
+                (input)="patch({ radius: radius.valueAsNumber })" /></label
+            ><button (click)="patch({ accent: '#ff741d', radius: 18 })">
+              Restore original style
+            </button>
+          </div>
+          <div class="preview" [style.border-radius.px]="draft().radius">
+            <small>LIVE PREVIEW</small>
+            <h2>Osama Sameh<span>.</span></h2>
+            <p>{{ draft().intro.split("|")[0] }}</p>
+            <span class="primary" [style.border-radius.px]="draft().radius"
+              >Explore my work ↓</span
+            >
+          </div>
+        </div>
+      } @else {
+        @let profile = panel() === 1;
+        @let item = draft().items[selected()];
+        @let p = projects[selected()];
+        @if (!profile) {
+          <div class="tabs">
+            @for (pr of projects; track pr.slug) {
+              <button
+                [class.chosen]="$index === selected()"
+                (click)="selected.set($index)"
+              >
+                {{ pr.name }}
+              </button>
+            }
+          </div>
+        }
+        <div class="edit">
+          <div>
+            @for (
+              field of profile
+                ? [["intro", "Introduction", draft().intro]]
+                : [
+                    ["sub", "Subtitle", item.sub],
+                    ["lead", "Overview", item.lead],
+                    ["role", "My role", item.role],
+                  ];
+              track field[0]
+            ) {
+              @for (lang of ["English", "العربية"]; track lang) {
+                <label
+                  >{{ field[1] }} · {{ lang
+                  }}<textarea
+                    #box
+                    [dir]="$index ? 'rtl' : 'ltr'"
+                    [value]="field[2].split('|')[$index]"
+                    (input)="edit(field[0], $index, box.value)"
+                    maxlength="1600"
+                    rows="4"
+                  ></textarea>
+                </label>
+              }
+            }
+          </div>
+          <div>
+            <img
+              class="media"
+              [src]="
+                profile
+                  ? draft().portrait || '/images/osama.webp'
+                  : item.cover ||
+                    '/images/' +
+                      p.cover +
+                      (p.slug === 'herfa' ? '.webp' : '.jpg')
+              "
+              alt="Current image"
+            />
+            @if (site.local || cloudName) {
+              <label
+                >{{ profile ? "Portrait" : "Project cover" }} · 2 MB max<input
+                  #file
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  [disabled]="busy()"
+                  (change)="upload(file)"
+              /></label>
+            } @else {
+              <p>Cloudinary not configured</p>
+            }
+            <button
+              (click)="
+                profile ? patch({ portrait: '' }) : project({ cover: '' })
+              "
+            >
+              Use original image
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

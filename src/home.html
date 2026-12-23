@@ -6,10 +6,7 @@
     >
     <h1>{{tr('Osama|أسامة')}} <span>{{tr('Sameh|سامح')}}<b>.</b></span></h1>
     <p>
-      {{tr('I build Angular applications for teams that need bookings, live
-      dashboards and bilingual customer experiences.|أطوّر تطبيقات Angular لأنظمة
-      الحجز ولوحات المتابعة اللحظية وخدمة العملاء بالعربية والإنجليزية.')}}
-    </p>
+      {{tr(site.content().intro)}}</p>
     <div class="links">
       <a class="btn main" routerLink="/" fragment="work"
         >{{tr('Explore my work|تصفّح أعمالي')}} ↓</a
@@ -23,7 +20,7 @@
     alt="Osama Sameh"
     width="1122"
     height="1402"
-    src="/images/osama.webp"
+    [src]="site.content().portrait || '/images/osama.webp'" 
   />
 </section>
 <section id="work">
@@ -33,7 +30,7 @@
     <a class="case" [routerLink]="['/projects',p.slug]"
       ><div class="frame">
         <img
-          [src]="image(p.slug==='dawrak'&&l.arabic()?'daw-ar':p.cover)"
+          [src]="site.content().items[$index].cover || image(p.slug==='dawrak'&&l.arabic()?'daw-ar':p.cover)"
           [alt]="p.name"
           loading="lazy"
         />
@@ -42,7 +39,7 @@
         <h3>{{p.name}}</h3>
         <span>↗</span>
       </div>
-      <p>{{tr(p.sub)}}</p>
+      <p>{{tr(site.content().items[$index].sub)}}</p>
       <span class="meta"
         >{{p.stack.length?p.stack.slice(0,2).join(' · '):tr('Team
         contribution|مشاركة ضمن فريق')}}</span

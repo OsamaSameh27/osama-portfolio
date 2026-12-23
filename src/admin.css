@@ -1,0 +1,264 @@
+.studio {
+  max-width: 1420px;
+  margin: auto;
+  padding: 24px;
+  display: grid;
+  grid-template-columns: 228px minmax(0, 1fr);
+  gap: 5%;
+  min-height: 100vh;
+  color: #f6f4f0;
+}
+aside,
+.gate,
+.summary,
+.preview {
+  background: #131313;
+  border-radius: 18px;
+  padding: 24px;
+}
+aside {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  position: sticky;
+  top: 24px;
+  height: calc(100vh - 48px);
+}
+aside div {
+  flex: 1;
+}
+.brand {
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: -2px;
+}
+small,
+.status {
+  font: 12px monospace;
+  color: #aeaeae;
+  letter-spacing: 0.05em;
+}
+button,
+.primary {
+  display: inline-flex;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 15px;
+  border-radius: 10px;
+  font-size: 15px;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+aside button {
+  width: 100%;
+  text-align: start;
+  margin-bottom: 6px;
+}
+button:hover,
+.chosen {
+  color: var(--a);
+  background: #242424;
+}
+.primary,
+.primary:hover {
+  background: var(--a);
+  color: #100b07;
+  font-weight: 700;
+}
+.workspace {
+  padding: 12px 4% 60px 0;
+  min-width: 0;
+}
+.bar,
+.summary,
+.projectRow,
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.bar,
+.summary {
+  justify-content: space-between;
+}
+.bar {
+  position: sticky;
+  top: 0;
+  background: #070707f5;
+  padding: 10px 0;
+  z-index: 2;
+}
+h1 {
+  font-size: clamp(38px, 5vw, 70px);
+  line-height: 1.2;
+  margin: 34px 0 8px;
+}
+h3 {
+  margin: 20px 0 14px;
+}
+.summary {
+  margin: 20px 0 38px;
+  overflow: hidden;
+  padding: 0 6%;
+}
+.summary img {
+  width: 30%;
+  height: 240px;
+  object-fit: cover;
+  object-position: 50% 30%;
+  mix-blend-mode: screen;
+  mask-image: linear-gradient(transparent, black 14%, black 86%, transparent);
+}
+.summary button {
+  color: var(--a);
+  margin: 10px 0;
+  padding-inline: 0;
+}
+.projectRow {
+  width: 100%;
+  text-align: left;
+  padding: 14px 0;
+  gap: 20px;
+  border-bottom: 1px solid #242424;
+  border-radius: 0;
+}
+.projectRow img {
+  width: 84px;
+  aspect-ratio: 1.85;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.projectRow strong {
+  width: 18%;
+  font-size: 18px;
+}
+.projectRow span {
+  color: #aaa;
+}
+.projectRow span:last-child {
+  margin-left: auto;
+  color: var(--a);
+}
+.tabs {
+  margin: 20px 0;
+}
+.gate {
+  width: min(450px, 100%);
+  margin: auto;
+  grid-column: 1/-1;
+}
+.gate h2 {
+  font-size: 38px;
+  margin: 22px 0;
+}
+.edit {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 5%;
+  margin-top: 28px;
+  align-items: start;
+}
+label {
+  display: block;
+  margin: 0 0 24px;
+  color: #bbb;
+}
+input,
+textarea {
+  display: block;
+  margin: 8px 0 0;
+  width: 100%;
+  background: #171717;
+  border: 1px solid #333;
+  border-radius: 12px;
+  padding: 12px;
+  line-height: 1.55;
+  color: white;
+  resize: vertical;
+}
+input[type="color"] {
+  height: 64px;
+}
+.media {
+  display: block;
+  width: 100%;
+  max-height: 400px;
+  object-fit: contain;
+  margin-bottom: 18px;
+  border-radius: 14px;
+}
+.preview h2 {
+  font-size: 42px;
+  margin: 32px 0 12px;
+}
+.preview span {
+  color: var(--accent);
+}
+.preview .primary {
+  background: var(--accent);
+  color: #080808;
+  margin-top: 20px;
+}
+[role="status"] {
+  color: var(--a);
+}
+@media (max-width: 900px) {
+  .studio {
+    display: block;
+    padding: 14px;
+  }
+  aside {
+    height: auto;
+    position: static;
+    padding: 16px;
+    gap: 10px;
+  }
+  aside div {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  aside small,
+  .projectRow span:first-of-type {
+    display: none;
+  }
+  aside button,
+  .tabs button {
+    width: auto;
+    padding: 8px;
+  }
+  .workspace {
+    padding: 8px;
+  }
+  .edit {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .edit > div {
+    width: 100%;
+  }
+  .summary img {
+    display: none;
+  }
+  .summary {
+    padding: 18px;
+  }
+  .projectRow strong {
+    width: auto;
+  }
+  .projectRow {
+    gap: 10px;
+  }
+  .projectRow img {
+    width: 58px;
+  }
+  .bar button {
+    font-size: 14px;
+  }
+  .tabs {
+    gap: 2px;
+  }
+}

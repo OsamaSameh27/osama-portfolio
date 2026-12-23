@@ -1529,5 +1529,23 @@ section {
   }
 }
 
-.hero h1 span { white-space: nowrap; }
-@media (min-width:761px){.hero h1 span{display:block}}
+.hero h1 span {
+  white-space: nowrap;
+}
+@media (min-width: 761px) {
+  .hero h1 span {
+    display: block;
+  }
+}
+
+/* Shared shape settings from the portfolio editor */
+.frame {
+  border-radius: var(--corner, 18px);
+}
+.btn,
+.try,
+.film,
+.shot img,
+header {
+  border-radius: min(var(--corner, 18px), 14px);
+}

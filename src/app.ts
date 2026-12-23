@@ -1,3 +1,4 @@
+import { Portfolio } from "./content";
 import {
   Component,
   inject,
@@ -59,6 +60,7 @@ export class Locale {
   }
 }
 class Page {
+  site = inject(Portfolio);
   l = inject(Locale);
   tr = (s: string) => this.l.text(s);
   gh = "https://github.com/OsamaSameh27";
@@ -186,12 +188,14 @@ export class App extends Page {
     "Services|الخدمات",
     "Contact|تواصل",
   ];
+  admin = signal(false);
   active = signal(0);
   menu = false;
   constructor() {
     super();
     inject(Router).events.subscribe((e) => {
       if (e instanceof NavigationEnd) {
+        this.admin.set(e.urlAfterRedirects.split(/[?#]/)[0] === "/admin");
         this.menu = false;
         this.active.set(e.url.includes("projects/") ? 1 : 0);
       }
@@ -220,6 +224,10 @@ export const providers = [
   provideRouter(
     [
       { path: "", component: Home, pathMatch: "full" },
+      {
+        path: "admin",
+        loadComponent: () => import("./admin").then((m) => m.Admin),
+      },
       ...projects.map((p, index) => ({
         path: "projects/" + p.slug,
         component: Study,

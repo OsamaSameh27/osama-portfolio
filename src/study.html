@@ -6,10 +6,10 @@
   <div class="intro">
     <div>
       <h1 dir="ltr">{{p.name}}<b>.</b></h1>
-      <span class="eyebrow">{{tr(p.sub)}}</span>
+      <span class="eyebrow">{{tr(site.content().items[i].sub)}}</span>
     </div>
     <div>
-      <p class="lead">{{tr(p.lead)}}</p>
+      <p class="lead">{{tr(site.content().items[i].lead)}}</p>
       <div class="links">
         @if(p.url){<a
           class="btn main"
@@ -92,7 +92,7 @@
       >
       <h3>{{tr('My role|دوري')}}</h3>
     </div>
-    <p>{{tr(p.role)}}</p>
+    <p>{{tr(site.content().items[i].role)}}</p>
   </div>
   <div class="notes decision">
     <div>
