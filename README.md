@@ -28,4 +28,16 @@ Serve dist/browser as a static directory. The included vercel.json selects that 
 - public/images contains local assets. Images for live mobile previews come from the respective project sites when opened.
 - tests/pages.mjs checks the compiled HTML and gallery counts.
 
-Contact opens the visitor's email app. The service demos are illustrative. CMS, authentication, persistent analytics and server-side messaging are outside this frontend build.
+## Portfolio studio
+
+Run npm start and open http://localhost:4200/admin. Without configuration, edits are browser-only on localhost or 127.0.0.1. Open the site in another tab on the same origin to see saved changes. The public build shows an offline screen at /admin until Firebase is configured. Keep local images small because browser storage is limited.
+
+Copy .env.example to .env.local for local settings. npm start and npm run build generate src/runtime-config.ts using only Firebase web settings and the Cloudinary cloud name. Restart after changing configuration. The admin UID and Cloudinary credentials stay server-side. Do not commit real environment files.
+
+1. In a dedicated Firebase project, register a web app and enable email/password authentication. Create the owner account. Create a default Firestore database in production mode.
+2. Using the console, add a document to admins with the owner UID as its document ID and a label field. Existence grants edit access. Deploy the rules in firestore.rules to that project before enabling the editor. The portfolio/public document is public and should contain only published copy and image URLs.
+3. Configure all three FIREBASE web variables for the frontend. The studio uses in-memory sign-in. Refreshing requires signing in again. Save overwrites the public document. Existing static project content remains the fallback and initial HTML until a browser loads saved settings.
+4. Set FIREBASE_ADMIN_UID to the same owner UID on Vercel. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET there, then rebuild. The upload handler uses the owner token and accepts JPEG, PNG and WebP up to 2 MB from the editor. Uploads happen on selection, so discarding a draft does not remove uploaded assets. Plain ng serve does not execute Vercel functions. Test connected uploads with a Vercel preview.
+5. To remove access, remove the admin document and unset the server UID then redeploy.
+
+Contact opens the visitor's email app. The service demos are illustrative. Analytics, adding new project routes through the studio and server-side messaging are not included.
