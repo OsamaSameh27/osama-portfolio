@@ -1,1 +1,143 @@
-<article>{{p.name}}</article>
+<article class="study">
+  <div class="row">
+    <a routerLink="/" fragment="work">{{tr('← All projects|كل المشاريع →')}}</a
+    ><span class="meta">{{tr('Case study|دراسة المشروع')}} · 0{{i+1}}</span>
+  </div>
+  <div class="intro">
+    <div>
+      <h1 dir="ltr">{{p.name}}<b>.</b></h1>
+      <span class="eyebrow">{{tr(p.sub)}}</span>
+    </div>
+    <div>
+      <p class="lead">{{tr(p.lead)}}</p>
+      <div class="links">
+        @if(p.url){<a
+          class="btn main"
+          [href]="p.url"
+          target="_blank"
+          rel="noopener"
+          >{{tr('View live|فتح الموقع')}} ↗</a
+        >} @if(p.repo){<a
+          class="btn"
+          [href]="gh+'/'+p.repo"
+          target="_blank"
+          rel="noopener"
+          >GitHub ↗</a
+        >}
+      </div>
+    </div>
+  </div>
+  <div class="viewer">
+    <div class="steps">
+      @for(s of p.shots;track s[0]){<button
+        [attr.aria-pressed]="step===$index"
+        (click)="select($index)"
+      >
+        <small class="meta">0{{$index+1}}</small>　{{tr(s[1])}}</button
+      >}
+    </div>
+    <div>
+      <div class="film">
+        @if(mobile){<iframe
+          sandbox="allow-scripts allow-same-origin"
+          [title]="p.name"
+          [src]="live"
+        ></iframe
+        >} @else{<button class="shot" (click)="zoom.showModal()">
+          <img [src]="image(shot[0])" [alt]="tr(shot[1])" /></button
+        >}
+      </div>
+      <div class="tools">
+        <button [attr.aria-pressed]="!mobile" (click)="mobile=false">
+          {{tr('Screenshot|لقطة الشاشة')}}
+        </button>
+        @if(shot[3]!==null){<button
+          [attr.aria-pressed]="mobile"
+          (click)="mobile=true"
+        >
+          {{tr('Mobile · Live|موبايل · مباشر')}}</button
+        >}
+        <button (click)="zoom.showModal()">{{tr('Enlarge|تكبير')}} ↗</button>
+      </div>
+      <div class="row caption">
+        <p aria-live="polite">{{tr(shot[2])}}</p>
+        <div dir="ltr">
+          <button
+            (click)="select(step-1)"
+            [attr.aria-label]="tr('Previous|السابق')"
+          >
+            ←</button
+          ><button
+            (click)="select(step+1)"
+            [attr.aria-label]="tr('Next|التالي')"
+          >
+            →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <dialog #zoom class="zoom">
+    <div class="row">
+      <span>{{tr(shot[1])}}</span
+      ><button aria-label="Close" (click)="zoom.close()">✕</button>
+    </div>
+    <img [src]="image(shot[0])" [alt]="tr(shot[1])" />
+  </dialog>
+  <div class="notes">
+    <div>
+      <span class="eyebrow"
+        >{{p.slug==='herfa'?tr('Team project|مشروع جماعي'):tr('Solo
+        development|تنفيذ فردي')}}</span
+      >
+      <h3>{{tr('My role|دوري')}}</h3>
+    </div>
+    <p>{{tr(p.role)}}</p>
+  </div>
+  <div class="notes decision">
+    <div>
+      <span class="eyebrow">{{tr('Product decisions|قرارات التصميم')}}</span>
+      <h3>
+        {{tr([ 'Who gets the last seat?|لمن يذهب المقعد الأخير؟', 'What survives
+        a language switch?|ماذا يحدث للحجز عند تغيير اللغة؟', 'When does the
+        visitor see the total?|متى يعرف الزائر التكلفة الإجمالية؟', 'How do
+        shoppers compare handmade pieces?|كيف يقارن الزائر بين القطع
+        اليدوية؟'][i])}}
+      </h3>
+    </div>
+    <div>
+      <p>
+        {{tr(p.challenge||'The catalogue gives each piece a large photograph.
+        Names, prices and cart actions stay in the same place across cards, so
+        shoppers can compare items before opening the details.|تعرض كل بطاقة
+        صورة كبيرة للقطعة، مع تثبيت مكان الاسم والسعر وزر السلة لتسهيل المقارنة
+        قبل فتح التفاصيل.')}}
+      </p>
+      <button class="sub" (click)="select([4,1,1,1][i]);zoom.showModal()">
+        {{tr(['View student dashboard|شاهد لوحة الطالب','See the Arabic
+        layout|شاهد الواجهة العربية','Explore the experience|استكشف
+        التجربة','View catalogue|شاهد الكتالوج'][i])}} ↗
+      </button>
+    </div>
+  </div>
+  @if(p.why;as reasons){
+  <div class="notes">
+    <h3>{{tr('Technology choices|اختياراتي التقنية')}}</h3>
+    <div>
+      @for(tech of p.stack;track tech){
+      <details [open]="$first">
+        <summary>{{tech}}</summary>
+        <p>{{tr(reasons[$index])}}</p>
+      </details>
+      }
+    </div>
+  </div>
+  }
+  <div class="row onward">
+    <a routerLink="/" fragment="work">{{tr('All projects|كل المشاريع')}}</a
+    ><a [routerLink]="['/projects',next.slug]"
+      ><small class="meta">{{tr('Next project|المشروع التالي')}}</small>
+      <h3>{{next.name}} ↗</h3></a
+    >
+  </div>
+</article>

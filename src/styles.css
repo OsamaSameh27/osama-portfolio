@@ -1396,3 +1396,135 @@ section {
     mask-image: linear-gradient(transparent, #000 24%, #000 74%, transparent);
   }
 }
+.intro {
+  display: grid;
+  grid-template-columns: 46% 1fr;
+  align-items: center;
+  gap: 4%;
+  padding: 5vw 0 1vw;
+}
+.intro h1 {
+  margin: 0 0 24px;
+}
+[dir="rtl"] .intro h1 {
+  text-align: right;
+}
+.study .lead {
+  font-size: clamp(18px, 1.5vw, 23px);
+}
+.study .links {
+  margin-top: 22px;
+}
+.study .viewer {
+  margin-block: 55px 8vw;
+}
+.study .notes {
+  border: none;
+  margin: 30px 0;
+  align-items: baseline;
+  grid-template-columns: 40% 1fr;
+  gap: 7%;
+}
+.notes h3 {
+  margin-top: 16px;
+  line-height: 1.22;
+}
+.notes p {
+  line-height: 1.75;
+}
+.decision h3 {
+  font-size: clamp(26px, 3vw, 45px);
+  text-wrap: balance;
+}
+.caption {
+  margin-top: 18px;
+}
+.caption p {
+  margin: 0;
+  font-size: 16px;
+}
+.caption div {
+  display: flex;
+  gap: 7px;
+}
+.caption button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #191919;
+  font-size: 21px;
+}
+.steps button {
+  border: none;
+}
+.steps button[aria-pressed="true"] small,
+.onward small {
+  color: var(--a);
+}
+.film:has(.shot) {
+  aspect-ratio: 2/1;
+}
+.shot img {
+  aspect-ratio: 2/1;
+  object-fit: contain;
+}
+.onward {
+  margin-top: 70px;
+}
+.onward h3 {
+  margin-top: 8px;
+}
+@media (max-width: 760px) {
+  .intro,
+  .study .notes {
+    display: block;
+  }
+  .intro {
+    padding-top: 45px;
+  }
+  .intro .lead,
+  .notes p {
+    margin-top: 20px;
+  }
+  .study .steps button[aria-pressed="true"] {
+    width: auto;
+    border-color: currentColor;
+  }
+  .study .viewer {
+    margin-bottom: 54px;
+  }
+  .caption {
+    align-items: flex-start;
+  }
+  .caption p {
+    font-size: 14px;
+  }
+  .study .notes {
+    margin: 10px 0;
+  }
+  .zoom img {
+    min-width: 840px;
+  }
+  .zoom .row {
+    position: sticky;
+    left: 0;
+    right: 0;
+  }
+  .study .eyebrow {
+    line-height: 1.6;
+  }
+  .study .eyebrow:before {
+    flex: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
