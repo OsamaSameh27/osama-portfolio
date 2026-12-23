@@ -7,25 +7,14 @@
       <a routerLink="/">← Portfolio</a>
     </div>
   } @else if (!site.local && !session()) {
-    <form class="gate" (submit)="enter($event, email.value, pw)">
+    <div class="gate">
       <a routerLink="/">← Portfolio</a>
       <h2>Studio sign in<b>.</b></h2>
-      <label
-        >Email<input
-          type="email"
-          autocomplete="username"
-          #email
-          required /></label
-      ><label
-        >Password<input
-          type="password"
-          autocomplete="current-password"
-          #pw
-          required
-      /></label>
-      <button class="primary" [disabled]="busy()">Sign in →</button>
+      <button class="primary" type="button" [disabled]="busy() || !login()" (click)="enter()">
+        {{busy() ? 'Signing in…' : 'Continue with Google'}}
+      </button>
       <p role="status">{{ notice() }}</p>
-    </form>
+    </div>
   } @else {
     <aside>
       <a class="brand" routerLink="/">OS<b>.</b> <small>STUDIO</small></a>

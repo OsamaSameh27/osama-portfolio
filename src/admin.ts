@@ -1,10 +1,31 @@
-import { Component, inject, signal, effect } from "@angular/core";
+import {
+  Component,
+  inject,
+  signal,
+  effect,
+  afterNextRender,
+  DestroyRef,
+} from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { Meta, Title } from "@angular/platform-browser";
 import { Portfolio, defaults, check } from "./content";
 import { projects } from "./data";
 import { settings } from "./runtime-config";
-type Account = Awaited<ReturnType<typeof import("./cloud").login>>;
+type Login = Awaited<ReturnType<typeof import("./cloud").prepareLogin>>;
+type Account = Awaited<ReturnType<Login>>;
+const messages: Record<string, string> = {
+  "auth/popup-closed-by-user":
+    "Sign-in cancelled. Select your Google account to continue.",
+  "auth/popup-blocked": "Allow pop-ups for this site and try again.",
+  "auth/unauthorized-domain":
+    "Add this hostname to Firebase Authentication → Settings → Authorized domains.",
+  "auth/operation-not-allowed":
+    "Enable Google in Firebase Authentication → Sign-in method.",
+  "studio/not-admin":
+    "Signed in with Google, but this account has no studio access.",
+  "permission-denied":
+    "Google sign-in succeeded. Check the Firestore rules and owner permissions.",
+};
 @Component({
   selector: "app-admin",
   imports: [RouterLink],
@@ -12,6 +33,8 @@ type Account = Awaited<ReturnType<typeof import("./cloud").login>>;
   styleUrl: "./admin.css",
 })
 export class Admin {
+  private readonly lifetime = inject(DestroyRef);
+  login = signal<Login | null>(null);
   site = inject(Portfolio);
   meta = inject(Meta);
   session = signal<Account | null>(null);
@@ -24,6 +47,16 @@ export class Admin {
   projects = projects;
   cloudName = settings.cloud;
   constructor() {
+    afterNextRender(async () => {
+      if (!this.site.cloud) return;
+      try {
+        this.login.set(await (await import("./cloud")).prepareLogin());
+      } catch {
+        this.notice.set(
+          "Could not load Google sign-in. Reload the page to retry.",
+        );
+      }
+    });
     inject(Title).setTitle("Portfolio studio · Osama Sameh");
     this.meta.updateTag({ name: "robots", content: "noindex,nofollow" });
     effect(() => this.draft.set(structuredClone(this.site.content())));
@@ -32,22 +65,26 @@ export class Admin {
     this.meta.removeTag('name="robots"');
     void this.session()?.logout();
   }
-  async enter(e: Event, email: string, pw: HTMLInputElement) {
-    e.preventDefault();
+  async enter() {
+    const login = this.login();
+    if (!login || this.busy()) return;
     this.busy.set(true);
     this.notice.set("");
     try {
-      const account = await (
-        await import("./cloud")
-      ).login(email.trim(), pw.value);
+      const account = await login();
+      if (this.lifetime.destroyed) {
+        await account.logout();
+        return;
+      }
       this.session.set(account);
       await this.site.load();
-    } catch {
+    } catch (error) {
+      const code = (error as { code?: string })?.code || "";
       this.notice.set(
-        "Sign-in failed. Check the account and admin permissions.",
+        messages[code] ||
+          "Could not open the studio. Check your connection and Firebase settings.",
       );
     } finally {
-      pw.value = "";
       this.busy.set(false);
     }
   }
