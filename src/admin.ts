@@ -152,9 +152,28 @@ export class Admin {
             i === index ? { ...v, cover: url } : v,
           ),
         });
-      this.notice.set("Image ready. Save to apply.");
-    } catch {
-      this.notice.set("Image failed. Check the file and upload service.");
+      this.notice.set(
+        this.site.local
+          ? "Image ready. Save locally to apply."
+          : "Uploaded to Cloudinary. Click Publish to show it on the site.",
+      );
+    } catch (error) {
+      const feedback: Record<string, string> = {
+        credentials:
+          "Check the Cloudinary cloud name and portfolio key/secret pair.",
+        folder: "Check Contributor access to the osama-portfolio folder.",
+        rejected: "Cloudinary rejected this image. Check the image and folder.",
+        login: "Sign out and sign in again to upload.",
+        owner: "Check FIREBASE_ADMIN_UID against your signed-in user UID.",
+        config:
+          "Upload settings missing. Run npm run setup:cloudinary and restart npm start.",
+        quota: "Cloudinary limit reached. Check usage before retrying.",
+        size: "Choose an image up to 2 MB.",
+      };
+      this.notice.set(
+        feedback[(error as { code?: string }).code || ""] ||
+          "Image failed. Check the file and upload service.",
+      );
     } finally {
       this.busy.set(false);
     }

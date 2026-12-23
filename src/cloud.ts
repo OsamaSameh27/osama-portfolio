@@ -45,7 +45,21 @@ export async function prepareLogin() {
           },
           body: JSON.stringify({ file }),
         });
-        if (!result.ok) throw Error("Upload failed");
+        if (!result.ok) {
+          const body = await result.json().catch(() => null);
+          const code =
+            (
+              {
+                401: "login",
+                403: "owner",
+                503: "config",
+                413: "size",
+              } as Record<number, string>
+            )[result.status] ||
+            body?.code ||
+            "unknown";
+          throw Object.assign(Error("Upload failed"), { code });
+        }
         return (await result.json()).url;
       },
     };

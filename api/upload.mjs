@@ -58,7 +58,17 @@ export default async function upload(req, res) {
         }),
       },
     );
-    if (!result.ok) return fail(502);
+    if (!result.ok) {
+      const code =
+        {
+          401: "credentials",
+          403: "folder",
+          400: "rejected",
+          420: "quota",
+          429: "quota",
+        }[result.status] || "upstream";
+      return res.status(502).json({ error: true, code });
+    }
     const { secure_url, format } = await result.json();
     if (
       !["jpg", "jpeg", "png", "webp"].includes(format) ||

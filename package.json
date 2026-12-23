@@ -8,7 +8,8 @@
     "test": "node --test tests/*.mjs",
     "prestart": "node scripts/config.mjs",
     "prebuild": "node scripts/config.mjs",
-    "setup:firebase": "node scripts/setup-firebase.mjs"
+    "setup:firebase": "node scripts/setup-firebase.mjs",
+    "setup:cloudinary": "node scripts/setup-cloudinary.mjs"
   },
   "dependencies": {
     "@angular/common": "^21.2.0",
