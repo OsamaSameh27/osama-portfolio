@@ -1,28 +1,20 @@
 @if (!admin()) {
-  <header>
-    <a routerLink="/" fragment="home" class="logo" dir="ltr">OS<b>.</b></a
-    ><span id="current">{{ tr(labels[active()]) }}</span>
-    <nav [class.open]="menu">
-      @for (id of nav; track id) {
-        <a
-          routerLink="/"
-          [fragment]="id"
-          [attr.aria-current]="active() === $index ? 'location' : null"
-          (click)="menu = false"
-          >{{ tr(labels[$index]) }}</a
-        >
-      }
-    </nav>
-    <button id="lang" (click)="l.toggle()">
-      {{ tr("عربي|English") }}</button><button
-      id="menu"
-      aria-label="Menu"
-      [attr.aria-expanded]="menu"
-      (click)="menu = !menu"
-    >
-      ☰
-    </button>
-  </header>
+<header class="site-head" [class.scrolled]="scrolled()" [class.expanded]="menu">
+  <a routerLink="/" fragment="home" class="logo" dir="ltr" aria-label="Osama Sameh" (click)="menu=false">OS<b>.</b></a>
+  <span id="current">{{tr(labels[active()])}}</span>
+  <button id="lang" (click)="l.toggle();menu=false">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 12h18"/></svg>
+    {{tr('عربي|English')}}
+  </button>
+  <button #toggle id="menu" [attr.aria-label]="menu?tr('Close menu|إغلاق القائمة'):tr('Open menu|فتح القائمة')" aria-controls="sections" [attr.aria-expanded]="menu" (click)="menu=!menu">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="menu?'M5 5l14 14M19 5 5 19':'M2 8h20M2 16h20'"/></svg>
+  </button>
+  <nav id="sections" [class.open]="menu" [attr.aria-label]="tr('Main navigation|التنقل الرئيسي')">
+    @for(id of nav;track id){
+      <a routerLink="/" [fragment]="id" [attr.aria-current]="active()===$index?'location':null" (click)="menu=false">{{tr(labels[$index])}}</a>
+    }
+  </nav>
+</header>
 }
 <main><router-outlet /></main>
 @if (!admin()) {

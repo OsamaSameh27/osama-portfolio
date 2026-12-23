@@ -1,27 +1,34 @@
-<section id="home" class="hero">
-  <div>
-    <span class="eyebrow"
-      >{{tr('Frontend Developer · Port Said, Egypt|مطوّر واجهات أمامية · بورسعيد،
-      مصر')}}</span
-    >
-    <h1>{{tr('Osama|أسامة')}} <span>{{tr('Sameh|سامح')}}<b>.</b></span></h1>
-    <p>
-      {{tr(site.content().intro)}}</p>
+<section id="home" class="hero" aria-labelledby="name">
+  <div class="intro-copy">
+    <span class="eyebrow">{{ tr('Frontend Developer|مطوّر واجهات أمامية') }}</span>
+    <h1 id="name">{{tr('Osama|أسامة')}} <span>{{tr('Sameh|سامح')}}<b>.</b></span></h1>
+    <p>{{tr(site.content().intro)}}</p>
     <div class="links">
-      <a class="btn main" routerLink="/" fragment="work"
-        >{{tr('Explore my work|تصفّح أعمالي')}} ↓</a
-      ><button class="btn" (click)="open(-1)">
-        {{tr('View résumé|السيرة الذاتية')}} ↗
+      <a class="btn main" routerLink="/" fragment="work">
+        {{tr('Explore my work|تصفّح أعمالي')}}
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg>
+      </a>
+      <button class="btn" (click)="open(-1)">
+        {{tr('View résumé|السيرة الذاتية')}}
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
       </button>
     </div>
+    <div class="byline">
+      <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg>{{tr('Port Said, Egypt|بورسعيد، مصر')}}</span>
+      <a [href]="gh" target="_blank" rel="noopener" aria-label="GitHub">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21v-3.3c-3 .9-4.3-1.2-5.2-2.2M15 21v-3.6c0-1-.3-1.7-.9-2.1 3.2-.4 6.4-1.6 6.4-6.5 0-1.5-.5-2.6-1.5-3.6.2-.8.3-2-.2-3.2-1.3 0-2.8.8-3.7 1.5a13 13 0 0 0-6.2 0C8 2.8 6.5 2 5.2 2 4.7 3.2 4.8 4.4 5 5.2a5 5 0 0 0-1.5 3.6c0 4.9 3.2 6.1 6.4 6.5-.6.4-.9 1.1-.9 2.1"/></svg>
+      </a>
+      <a [href]="li" target="_blank" rel="noopener" aria-label="LinkedIn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="3"/><path d="M7 11v6m0-10v.2M11 17v-6m0 3a3 3 0 0 1 6 0v3"/></svg>
+      </a>
+      <a [href]="'mailto:'+mail" [attr.aria-label]="tr('Email|البريد الإلكتروني')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>
+      </a>
+    </div>
   </div>
-  <img
-    class="portrait"
-    alt="Osama Sameh"
-    width="1122"
-    height="1402"
-    [src]="site.content().portrait || '/images/osama.webp'"
-  />
+  <figure class="portrait-stage">
+    <img class="portrait" [alt]="tr('Osama Sameh|أسامة سامح')" fetchpriority="high" width="1122" height="1402" [src]="site.content().portrait || '/images/osama.webp'"/>
+  </figure>
 </section>
 <section id="work">
   <h2>{{tr('Selected work|أعمال مختارة')}}<b>.</b></h2>

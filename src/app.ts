@@ -195,6 +195,21 @@ export class App extends Page {
   admin = signal(false);
   active = signal(0);
   menu = false;
+  scrolled = signal(false);
+  @ViewChild("toggle") toggle?: ElementRef<HTMLButtonElement>;
+  @HostListener("document:keydown.escape")
+  dismissMenu() {
+    if (this.menu) {
+      this.menu = false;
+      this.toggle?.nativeElement.focus();
+    }
+  }
+  @HostListener("document:click", ["$event.target"])
+  @HostListener("document:focusin", ["$event.target"])
+  closeOutside(target: EventTarget | null) {
+    if (this.menu && target instanceof Element && !target.closest(".site-head"))
+      this.menu = false;
+  }
   constructor() {
     super();
     inject(Router).events.subscribe((e) => {
@@ -212,6 +227,8 @@ export class App extends Page {
       this.metrics.track("file_download");
   }
   @HostListener("window:scroll") @HostListener("window:resize") spy() {
+    this.scrolled.set(scrollY > 24);
+    if (innerWidth > 760) this.menu = false;
     if (!document.getElementById("home")) return this.active.set(1);
     let a = 0;
     this.nav.forEach((id, i) => {
