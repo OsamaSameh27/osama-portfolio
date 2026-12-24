@@ -13,35 +13,62 @@ export function demo(d, idx, ar) {
   if (idx === 1) {
     d.innerHTML +=
       "<h3>" +
-      t("Pick a time", "اختار ميعاد") +
-      '</h3><div class=row style="gap:6px" dir=ltr>' +
+      t("Book an appointment", "احجز موعدًا") +
+      '</h3><select aria-label="' + t("Branch", "الفرع") + '"><option>' +
+      t("Port Said branch", "فرع بورسعيد") + '</option><option>' +
+      t("Port Fouad branch", "فرع بورفؤاد") + '</option></select><div class=row dir=ltr>' +
       ["10:30", "12:00", "14:30"]
         .map((x) => "<button class=btn>" + x + "</button>")
         .join("") +
-      "</div><small></small>";
-    d.querySelectorAll("button").forEach(
+      "</div><small aria-live=polite></small><button class='btn main' disabled>" +
+      t("Confirm sample booking", "تأكيد الحجز التجريبي") + "</button>";
+    const branch = d.querySelector("select");
+    const confirm = d.querySelector("small + button");
+    const status = d.querySelector("small");
+    const times = d.querySelectorAll(".row button");
+    const reset = () => {
+      status.textContent = t("Choose a time", "اختر موعدًا");
+      confirm.disabled = true;
+      times.forEach(b => {
+        b.classList.remove("main");
+        b.setAttribute("aria-pressed", "false");
+      });
+    };
+    branch.onchange = reset;
+    reset();
+    confirm.onclick = () => {
+      status.textContent = t("Demo confirmed · ", "تم التأكيد التجريبي · ") + status.textContent;
+      confirm.disabled = true;
+    };
+    times.forEach(
       (b) =>
         (b.onclick = () => {
-          d.querySelectorAll("button").forEach((x) =>
-            x.classList.toggle("main", x === b),
-          );
-          d.querySelector("small").innerText =
-            t("Sample booking · ", "حجز تجريبي · ") + b.innerText;
+          reset();
+          b.classList.add("main");
+          b.setAttribute("aria-pressed", "true");
+          status.textContent = branch.value + " · " + b.innerText;
+          confirm.disabled = false;
         }),
     );
   }
   if (idx === 2) {
     d.innerHTML +=
-      "<h3></h3><div class=bars>" +
+      "<h3 aria-live=polite></h3><div class=bars dir=ltr>" +
       "<i></i>".repeat(7) +
-      "</div><button class=btn></button>";
+      "</div><small></small><button class=btn></button>";
     let mo = true;
     (d.querySelector("button").onclick = () => {
       mo = !mo;
       let v = mo ? [38, 62, 22, 83, 57, 90, 66] : [10, 4, 12, 8, 5, 10, 14];
       d.querySelectorAll(".bars i").forEach(
-        (b, i) => (b.style.height = (v[i] / Math.max(...v)) * 100 + "%"),
+        (b, i) => {
+          b.style.height = (v[i] / Math.max(...v)) * 100 + "%";
+          b.title = String(v[i]);
+        },
       );
+      d.querySelector("small").textContent = mo
+        ? t("7 reporting periods · Peak ", "٧ فترات · أعلى عدد ") + Math.max(...v)
+        : t("7 days · Daily peak ", "٧ أيام · أعلى عدد يومي ") + Math.max(...v);
       d.querySelector("h3").innerText =
         v.reduce((a, b) => a + b) +
         t(" requests", " طلب") +
@@ -54,11 +81,14 @@ export function demo(d, idx, ar) {
   if (idx === 3) {
     let n = 4;
     d.innerHTML +=
-      "<strong>A042</strong><h3></h3><button class=btn>" +
+      "<small>" + t("Queue ticket", "تذكرة الانتظار") +
+      "</small><strong dir=ltr>A042</strong><h3 aria-live=polite></h3><progress max=4></progress><button class=btn>" +
       t("Simulate update", "تجربة تحديث") +
       " ↗</button>";
     (d.querySelector("button").onclick = () => {
       n = (n + 3) % 4;
+      d.querySelector("progress").value = 4 - n;
+      d.querySelector("button").textContent = n ? t("Next customer", "العميل التالي") : t("Restart demo", "إعادة التجربة");
       d.querySelector("h3").innerText = n
         ? t("People ahead · ", "قبلك · ") + n
         : t("Your turn", "دورك دلوقتي");

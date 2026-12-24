@@ -1,6 +1,10 @@
 import { Metrics } from "./metrics";
+import { ViewportScroller } from "@angular/common";
 import { Portfolio } from "./content";
+
 import {
+  DestroyRef,
+  ChangeDetectorRef,
   Component,
   inject,
   signal,
@@ -22,8 +26,8 @@ import {
   Router,
   NavigationEnd,
 } from "@angular/router";
-import { DomSanitizer, Meta, Title } from "@angular/platform-browser";
-import { projects, services, jobs } from "./data";
+import { Meta, Title } from "@angular/platform-browser";
+import { projects, services, jobs, experience, education } from "./data";
 import { demo } from "./samples.js";
 
 @Injectable({ providedIn: "root" })
@@ -69,6 +73,8 @@ class Page {
   li = "https://www.linkedin.com/in/osama-sameh-39819a363/";
   mail = "oo215881@gmail.com";
   image(key: string) {
+    if (key === "daw-en.png" && this.l.arabic()) key = "daw-ar.png";
+    if (key.endsWith(".png")) return "/images/" + key;
     return (
       "/images/" +
       key +
@@ -80,6 +86,11 @@ class Page {
   title = inject(Title);
   meta = inject(Meta);
 }
+// Keep saved editor records in their original order.
+const workOrder = ["etqan", "dawrak", "summariiq", "time-lens", "herfa"].map(slug => {
+  const index = projects.findIndex(p => p.slug === slug);
+  return { index, project: projects[index] };
+});
 @Directive({ selector: "[sample]" })
 class Sample {
   el = inject(ElementRef);
@@ -96,19 +107,63 @@ class Sample {
   templateUrl: "./home.html",
 })
 class Home extends Page {
-  projects = projects;
+  work = workOrder;
   services = services;
+  selectedService = signal(1);
+  chooseService(i: number) {
+    const collapse = this.selectedService() === i && matchMedia("(max-width: 800px)").matches;
+    this.selectedService.set(collapse ? -1 : i);
+  }
   jobs = jobs;
+  experience = experience;
+  education = education;
   labels = [
     "Start a project|ابدأ مشروع",
     "Message me|ابعت رسالة",
     "Request a call|اطلب مكالمة",
   ];
   @ViewChild("modal") modal!: ElementRef<HTMLDialogElement>;
+  activeWork = signal(0);
+  @ViewChild("workList") workList!: ElementRef<HTMLElement>;
+
+  private startWorkRotation(destroy: DestroyRef) {
+    const list = this.workList.nativeElement;
+    const desktop = matchMedia("(min-width: 801px) and (prefers-reduced-motion: no-preference)");
+    let visible = false;
+    let timer: number | undefined;
+    const schedule = () => {
+      window.clearTimeout(timer);
+      if (!visible || !desktop.matches || document.hidden ||
+          list.matches(":hover, :focus-within")) return;
+      timer = window.setTimeout(() => {
+        this.activeWork.update(index => (index + 1) % this.work.length);
+        schedule();
+      }, 5000);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      schedule();
+    });
+    observer.observe(list);
+    const events = ["mouseenter", "mouseleave", "focusin", "focusout"];
+    events.forEach(event => list.addEventListener(event, schedule));
+    desktop.addEventListener("change", schedule);
+    document.addEventListener("visibilitychange", schedule);
+    destroy.onDestroy(() => {
+      window.clearTimeout(timer);
+      observer.disconnect();
+      events.forEach(event => list.removeEventListener(event, schedule));
+      desktop.removeEventListener("change", schedule);
+      document.removeEventListener("visibilitychange", schedule);
+    });
+  }
   mode = -1;
   prefill = "";
   constructor() {
     super();
+
+    const destroy = inject(DestroyRef);
+    afterNextRender(() => this.startWorkRotation(destroy));
     this.title.setTitle("Osama Sameh — Frontend Developer");
     this.meta.updateTag({
       name: "description",
@@ -138,33 +193,86 @@ class Home extends Page {
   selector: "app-study",
   imports: [RouterLink],
   templateUrl: "./study.html",
+  styleUrl: "./study.css",
 })
 class Study extends Page {
+  activeRole = 0;
   route = inject(ActivatedRoute);
-  sanitizer = inject(DomSanitizer);
   i = 0;
   p = projects[0];
   step = 0;
-  mobile = false;
+  paused = false;
+  private changeDetector = inject(ChangeDetectorRef);
+  private ready = false;
+  private timer?: number;
+  @ViewChild("zoom") zoom?: ElementRef<HTMLDialogElement>;
+
+  toggleSlides() {
+    this.paused = !this.paused;
+    this.schedule();
+  }
+
+  schedule() {
+    if (!this.ready) return;
+    window.clearTimeout(this.timer);
+    if (this.paused || this.p.shots.length < 2) return;
+    this.timer = window.setTimeout(() => {
+      if (this.zoom?.nativeElement.open) return;
+      this.select(this.step + 1);
+      this.changeDetector.markForCheck();
+    }, 5000);
+  }
+
   get shot() {
     return this.p.shots[this.step];
   }
-  get next() {
-    return projects[(this.i + 1) % projects.length];
+  shotTitle(key: string) {
+    return this.p.shots.find(([file]) => file === key)?.[1] ?? "";
   }
-  live = this.sanitizer.bypassSecurityTrustResourceUrl("about:blank");
+  showShot(key: string, enlarge = false) {
+    const index = this.p.shots.findIndex(([file]) => file === key);
+    if (index < 0) return;
+    this.select(index);
+    if (!enlarge) return;
+    this.changeDetector.detectChanges();
+    this.zoom?.nativeElement.showModal();
+  }
+  openShot(key: string) {
+    this.showShot(key, true);
+  }
+  get nextWork() {
+    const position = workOrder.findIndex(entry => entry.index === this.i);
+    return workOrder[(position + 1) % workOrder.length];
+  }
+  get next() {
+    return this.nextWork.project;
+  }
+  get nextCover() {
+    const item = this.site.content().items[this.nextWork.index];
+    return item.cover || this.image(this.next.slug === "dawrak" && this.l.arabic() ? "daw-cover.png" : this.next.cover);
+  }
+  navigateShot(event: Event) {
+    if (!(event instanceof KeyboardEvent)) return;
+    event.preventDefault();
+    const forward = (event.key === "ArrowRight") !== this.l.arabic();
+    this.select(this.step + (forward ? 1 : -1));
+  }
   select(n: number) {
     this.step = (n + this.p.shots.length) % this.p.shots.length;
-    this.mobile = false;
-    if (this.p.url && this.shot[3] !== null)
-      this.live = this.sanitizer.bypassSecurityTrustResourceUrl(
-        this.p.url + this.shot[3],
-      );
+    this.schedule();
   }
   constructor() {
     super();
+    afterNextRender(() => {
+      this.ready = true;
+      this.paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      this.changeDetector.markForCheck();
+      this.schedule();
+    });
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
     this.route.data.subscribe((data) => {
       this.i = data["index"];
+      this.activeRole = 0;
       this.p = projects[this.i];
       this.select(0);
       this.title.setTitle(
@@ -212,7 +320,21 @@ export class App extends Page {
   }
   constructor() {
     super();
-    inject(Router).events.subscribe((e) => {
+    const router = inject(Router);
+    const doc = inject(DOCUMENT);
+    inject(ViewportScroller).setOffset(() => {
+      const id = router.parseUrl(router.url).fragment;
+      const head = doc.querySelector<HTMLElement>(".site-head");
+      const section = id && doc.getElementById(id);
+      if (!head || !section) return [0, 0];
+      const start = section.getBoundingClientRect().top;
+      if (id === "home") return [0, start + window.scrollY];
+      const title = section.querySelector(".eyebrow, h2");
+      const inset = (title?.getBoundingClientRect().top ?? start) - start;
+      const headerBottom = parseFloat(getComputedStyle(head).top) + head.getBoundingClientRect().height;
+      return [0, headerBottom + 20 - inset];
+    });
+    router.events.subscribe((e) => {
       if (e instanceof NavigationEnd) {
         this.admin.set(e.urlAfterRedirects.split(/[?#]/)[0] === "/admin");
         this.menu = false;

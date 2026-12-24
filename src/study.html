@@ -1,8 +1,9 @@
 <article class="study">
-  <div class="row">
+  <div class="row breadcrumb">
     <a routerLink="/" fragment="work">{{tr('← All projects|كل المشاريع →')}}</a
-    ><span class="meta">{{tr('Case study|دراسة المشروع')}} · 0{{i+1}}</span>
+    ><span class="meta">{{tr('Case study|دراسة المشروع')}} · <bdi dir="ltr">0{{i+1}} / 0{{site.content().items.length}}</bdi></span>
   </div>
+  <div class="study-layout">
   <div class="intro">
     <div>
       <h1 dir="ltr">{{p.name}}<b>.</b></h1>
@@ -10,7 +11,7 @@
     </div>
     <div>
       <p class="lead">{{tr(site.content().items[i].lead)}}</p>
-      <div class="links">
+      @if(p.url || p.repo){<div class="links">
         @if(p.url){<a
           class="btn main"
           [href]="p.url" (click)="metrics.track('project_live')"
@@ -24,85 +25,148 @@
           rel="noopener"
           >GitHub ↗</a
         >}
-      </div>
+      </div>}
     </div>
   </div>
-  <div class="viewer">
-    <div class="steps">
-      @for(s of p.shots;track s[0]){<button
-        [attr.aria-pressed]="step===$index"
-        (click)="select($index)"
-      >
-        <small class="meta">0{{$index+1}}</small>　{{tr(s[1])}}</button
-      >}
-    </div>
-    <div>
-      <div class="film">
-        @if(mobile){<iframe
-          sandbox="allow-scripts allow-same-origin"
-          [title]="p.name"
-          [src]="live"
-        ></iframe
-        >} @else{<button class="shot" (click)="zoom.showModal()">
-          <img [src]="image(shot[0])" [alt]="tr(shot[1])" /></button
-        >}
-      </div>
+  <div class="viewer" role="region" [attr.aria-label]="tr('Project gallery|معرض المشروع')"
+    (keydown.arrowleft)="navigateShot($event)" (keydown.arrowright)="navigateShot($event)">
       <div class="tools">
-        <button [attr.aria-pressed]="!mobile" (click)="mobile=false">
-          {{tr('Screenshot|لقطة الشاشة')}}
-        </button>
-        @if(shot[3]!==null){<button
-          [attr.aria-pressed]="mobile"
-          (click)="mobile=true"
-        >
-          {{tr('Mobile · Live|موبايل · مباشر')}}</button
-        >}
+        <span dir="ltr"><b>{{(step+1).toString().padStart(2,'0')}}</b> / {{p.shots.length.toString().padStart(2,'0')}}</span>
         <button (click)="zoom.showModal()">{{tr('Enlarge|تكبير')}} ↗</button>
       </div>
+      <div class="film">
+        <button class="shot" (click)="zoom.showModal()">
+          <img [src]="image(shot[0])" [alt]="tr(shot[1])" /></button
+        >
+      </div>
       <div class="row caption">
-        <p aria-live="polite">{{tr(shot[2])}}</p>
-        <div dir="ltr">
+        <div class="shot-info" [attr.aria-live]="paused ? 'polite' : 'off'" aria-atomic="true">
+          <h2>{{tr(shot[1])}}</h2>
+          <p>{{tr(shot[2])}}</p>
+        </div>
+        <div class="arrows">
+          <button (click)="toggleSlides()" [attr.aria-label]="paused ? tr('Play slideshow|تشغيل العرض') : tr('Pause slideshow|إيقاف العرض')">{{paused ? '▶' : 'Ⅱ'}}</button>
           <button
             (click)="select(step-1)"
             [attr.aria-label]="tr('Previous|السابق')"
           >
-            ←</button
+            {{l.arabic()?'→':'←'}}</button
           ><button
             (click)="select(step+1)"
             [attr.aria-label]="tr('Next|التالي')"
           >
-            →
+            {{l.arabic()?'←':'→'}}
           </button>
         </div>
       </div>
+    <div class="steps">
+      @for(s of p.shots;track s[0]){
+        <button [attr.aria-pressed]="step===$index" (click)="select($index)" [attr.aria-label]="tr(s[1])">
+          <img [src]="image(s[0])" alt="" loading="lazy" />
+          <span>{{tr(s[1])}}</span>
+        </button>
+      }
     </div>
+    @if(p.slug==='dawrak'){
+      <small class="demo-note">{{tr('Screens shown with sample data|البيانات الظاهرة في الصور للتوضيح فقط')}}</small>
+    } @else if(p.slug==='etqan'){
+      <small class="demo-note">{{tr('Enrollment, renewal and attendance examples use sample data.|تستخدم أمثلة الاشتراكات والتجديد والحضور بيانات افتراضية.')}}</small>
+    }
   </div>
-  <dialog #zoom class="zoom">
+  <dialog #zoom (close)="schedule()" class="zoom" [class.role-zoom]="!!p.userRoles" [attr.aria-label]="tr(shot[1])"
+    (keydown.arrowleft)="navigateShot($event)" (keydown.arrowright)="navigateShot($event)">
     <div class="row">
-      <span>{{tr(shot[1])}}</span
-      ><button aria-label="Close" (click)="zoom.close()">✕</button>
+      <button [attr.aria-label]="tr('Previous|السابق')" (click)="select(step-1)">{{l.arabic()?'→':'←'}}</button>
+      <span aria-live="polite">{{tr(shot[1])}}</span>
+      <button [attr.aria-label]="tr('Next|التالي')" (click)="select(step+1)">{{l.arabic()?'←':'→'}}</button>
+      <button [attr.aria-label]="tr('Close|إغلاق')" (click)="zoom.close()">✕</button>
     </div>
     <img [src]="image(shot[0])" [alt]="tr(shot[1])" />
   </dialog>
+  <div class="story">
   <div class="notes">
     <div>
       <span class="eyebrow"
-        >{{p.slug==='herfa'?tr('Team project|مشروع جماعي'):tr('Solo
+        >{{(p.slug==='herfa'||p.slug==='summariiq')?tr('Team project|مشروع جماعي'):tr('Solo
         development|تنفيذ فردي')}}</span
       >
       <h3>{{tr('My role|دوري')}}</h3>
     </div>
     <p>{{tr(site.content().items[i].role)}}</p>
   </div>
+    @if(p.userRoles; as roles){
+      @let role = roles[activeRole];
+      <section class="notes role-guide" aria-labelledby="roles-heading">
+        <div>
+          <span class="eyebrow">{{tr('User roles|الأدوار والصلاحيات')}}</span>
+          <h3 id="roles-heading">{{tr('Four roles, four workspaces|أربعة أدوار وأربع واجهات')}}</h3>
+        </div>
+        <div class="role-options" role="group" aria-labelledby="roles-heading">
+          @for(option of roles;track option.image){
+            <button type="button" [attr.aria-pressed]="activeRole===$index"
+              (click)="activeRole=$index; showShot(option.image)">
+              <img [src]="image(option.image)" loading="lazy" alt="" />
+              <span>{{tr(option.name)}}</span>
+            </button>
+          }
+        </div>
+        <div aria-live="polite" aria-atomic="true" class="role-copy">
+          <h4>{{tr(role.name)}}</h4>
+          <p>{{tr(role.permissions)}}</p>
+          <div class="role-example">
+            <strong>{{tr('Example|مثال عملي')}}</strong>
+            <p>{{tr(role.example)}}</p>
+          </div>
+          <button class="sub" type="button" (click)="openShot(role.image)">{{tr('Enlarge screen|تكبير الشاشة')}} · {{tr(role.name)}} ↗</button>
+        </div>
+        @if(p.slug==='dawrak'){
+          <button class="sub report-link" type="button" (click)="openShot('daw-admin-reports.png')">{{tr('View the performance report|شاهد تقرير الأداء')}} ↗</button>
+        } @else if(p.slug==='etqan'){
+          <button class="sub report-link" type="button" (click)="openShot('Etqan-Assignments.png')">{{tr('How teachers assign groups|كيف يوزّع المدرّس المجموعات على المساعدين؟')}} ↗</button>
+        }
+      </section>
+    }
+  @if(p.slug==='etqan'){
+    <section class="notes journey">
+      <div>
+        <span class="eyebrow">{{tr('Student journey|تجربة الطالب')}}</span>
+        <h3>{{tr('From enrollment to class|من اختيار المجموعة إلى حضور الحصة')}}</h3>
+      </div>
+      <div>
+        <p>{{tr('See what the student and teacher each see during enrollment, then explore the calendar, study materials and attendance record.|شاهد كيف يتابع الطالب طلبه وكيف يراجعه المدرّس، ثم استكشف جدول الحصص والملفات وسجل الحضور.')}}</p>
+        @for(key of ['Etqan-Groups.png','Etqan-requests.png','Etqan-review.png','Etqan-Student.png','Etqan-Materials.png','Etqan-attendance.png','Etqan-renewal.png'];track key){
+          <button type="button" (click)="openShot(key)">
+            <small dir="ltr">0{{$index+1}}</small>
+            <span>{{tr(shotTitle(key))}}</span><span aria-hidden="true">↗</span>
+          </button>
+        }
+      </div>
+    </section>
+  } @else if(p.slug==='dawrak'){
+    <section class="notes journey">
+      <div>
+        <span class="eyebrow">{{tr('Customer journey|تجربة العميل')}}</span>
+        <h3>{{tr('Follow ticket|تابع التذكرة')}} <bdi dir="ltr">G-014</bdi></h3>
+      </div>
+      <div>
+        <p>{{tr('A general exam at the Nasr City branch, from booking to completion. Select a step to see the customer’s screen.|مثال من فرع مدينة نصر لحجز كشف عام. اختَر أي مرحلة لترى الشاشة التي تظهر للعميل.')}}</p>
+        @for(s of p.shots.slice(2,7);track s[0]){
+          <button type="button" (click)="openShot(s[0])">
+            <small dir="ltr">0{{$index+1}}</small>
+            <span>{{tr(s[1])}}</span><span aria-hidden="true">↗</span>
+          </button>
+        }
+      </div>
+    </section>
+  }
   <div class="notes decision">
     <div>
       <span class="eyebrow">{{tr('Product decisions|قرارات التصميم')}}</span>
       <h3>
-        {{tr([ 'Who gets the last seat?|لمن يذهب المقعد الأخير؟', 'What survives
-        a language switch?|ماذا يحدث للحجز عند تغيير اللغة؟', 'When does the
+        {{tr([ 'Who gets the last seat?|لمن يذهب المقعد الأخير؟', 'How long will I wait?|كيف يُحسب وقت الانتظار؟', 'When does the
         visitor see the total?|متى يعرف الزائر التكلفة الإجمالية؟', 'How do
         shoppers compare handmade pieces?|كيف يقارن الزائر بين القطع
-        اليدوية؟'][i])}}
+        اليدوية؟','How do controls adapt to each file?|كيف تتغيّر الإعدادات حسب نوع الملف؟'][i])}}
       </h3>
     </div>
     <div>
@@ -113,16 +177,22 @@
         صورة كبيرة للقطعة، مع تثبيت مكان الاسم والسعر وزر السلة لتسهيل المقارنة
         قبل فتح التفاصيل.')}}
       </p>
-      <button class="sub" (click)="select([4,1,1,1][i]);zoom.showModal()">
-        {{tr(['View student dashboard|شاهد لوحة الطالب','See the Arabic
-        layout|شاهد الواجهة العربية','Explore the experience|استكشف
-        التجربة','View catalogue|شاهد الكتالوج'][i])}} ↗
+      @if(p.slug==='dawrak'){
+        <div class="wait-example">
+          <div><bdi dir="ltr">G-014</bdi>{{tr('General exam|الكشف العام')}}<strong>{{tr('30 min|٣٠ دقيقة')}}</strong></div>
+          <div><bdi dir="ltr">D-013</bdi>{{tr('Dental exam|كشف الأسنان')}}<strong>{{tr('45 min|٤٥ دقيقة')}}</strong></div>
+        </div>
+      }
+      <button class="sub" (click)="openShot(p.slug==='dawrak'?'daw-waiting.png':p.slug==='etqan'?'Etqan-review.png':p.slug==='summariiq'?'summari-result.png':p.shots[1][0])">
+        {{tr(['See the last seat before approval|شاهد المقعد الأخير قبل الموافقة','Compare both tickets|قارن التذكرتين في شاشة «تذاكري»','Explore the experience|استكشف
+        التجربة','View catalogue|شاهد الكتالوج','View a sample summary|شاهد مثالًا للملخص'][i])}} ↗
       </button>
     </div>
   </div>
   @if(p.why;as reasons){
   <div class="notes">
-    <h3>{{tr('Technology choices|اختياراتي التقنية')}}</h3>
+    <div><span class="eyebrow">{{tr('Tech stack|التقنيات')}}</span>
+    <h3>{{tr('Technology choices|الاختيارات التقنية')}}</h3></div>
     <div>
       @for(tech of p.stack;track tech){
       <details [open]="$first">
@@ -133,11 +203,14 @@
     </div>
   </div>
   }
+  </div>
+  </div>
   <div class="row onward">
     <a routerLink="/" fragment="work">{{tr('All projects|كل المشاريع')}}</a
-    ><a [routerLink]="['/projects',next.slug]"
-      ><small class="meta">{{tr('Next project|المشروع التالي')}}</small>
-      <h3>{{next.name}} ↗</h3></a
+    ><a class="next-project" [routerLink]="['/projects',next.slug]">
+      <img [src]="nextCover" loading="lazy" alt="" />
+      <div><small class="meta">{{tr('Next project|المشروع التالي')}}</small>
+      <h3>{{next.name}} ↗</h3></div></a
     >
   </div>
 </article>

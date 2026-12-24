@@ -84,7 +84,7 @@
             <img
               [src]="
                 draft().items[$index].cover ||
-                '/images/' + p.cover + (p.slug === 'herfa' ? '.webp' : '.jpg')
+                '/images/' + p.cover + (p.cover.endsWith('.png') ? '' : p.slug === 'herfa' ? '.webp' : '.jpg')
               "
               alt=""
             /><strong>{{ p.name }}</strong
@@ -176,7 +176,7 @@
                   : item.cover ||
                     '/images/' +
                       p.cover +
-                      (p.slug === 'herfa' ? '.webp' : '.jpg')
+                      (p.cover.endsWith('.png') ? '' : p.slug === 'herfa' ? '.webp' : '.jpg')
               "
               alt="Current image"
             />

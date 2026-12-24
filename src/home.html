@@ -30,108 +30,150 @@
     <img class="portrait" [alt]="tr('Osama Sameh|أسامة سامح')" fetchpriority="high" width="1122" height="1402" [src]="site.content().portrait || '/images/osama-portrait.webp'"/>
   </figure>
 </section>
-<section id="work">
-  <h2>{{tr('Selected work|أعمال مختارة')}}<b>.</b></h2>
-  <div class="workgrid">
-    @for(p of projects;track p.slug){
-    <a class="case" [routerLink]="['/projects',p.slug]"
-      ><div class="frame">
-        <img
-          [src]="site.content().items[$index].cover || image(p.slug==='dawrak'&&l.arabic()?'daw-ar':p.cover)"
-          [alt]="p.name"
-          loading="lazy"
-        />
-      </div>
-      <div class="row">
-        <h3>{{p.name}}</h3>
-        <span>↗</span>
-      </div>
-      <p>{{tr(site.content().items[$index].sub)}}</p>
-      <span class="meta"
-        >{{p.stack.length?p.stack.slice(0,2).join(' · '):tr('Team
-        contribution|مشاركة ضمن فريق')}}</span
-      ></a
-    >}
+<section id="work" aria-labelledby="work-title">
+  <div class="work-heading">
+    <h2 id="work-title">{{tr('Selected work|أعمال مختارة')}}<b>.</b></h2>
+    <span class="eyebrow">{{work.length}} {{tr('projects|مشاريع')}}</span>
+  </div>
+  <div class="work-list" #workList>
+    @for(entry of work;track entry.project.slug){
+      @let p = entry.project;
+      @let item = site.content().items[entry.index];
+      <a class="case" [routerLink]="['/projects',p.slug]"
+        [attr.data-current]="activeWork()===$index"
+        (mouseenter)="activeWork.set($index)" (focus)="activeWork.set($index)">
+        <div class="work-label">
+          <span class="work-no" dir="ltr">0{{$index+1}}</span>
+          <h3 dir="ltr">{{p.name}}</h3>
+          <span class="work-arrow" aria-hidden="true">{{l.arabic()?'↖':'↗'}}</span>
+        </div>
+        <div class="work-display">
+          <img [src]="item.cover || image(p.slug==='dawrak' && l.arabic()?'daw-cover.png':p.cover)"
+            alt="" loading="lazy" width="1920" height="960"/>
+          <div class="work-description">
+            <p>{{tr(item.sub)}}</p>
+            <span>{{tr('View project|عرض المشروع')}} {{l.arabic()?'↖':'↗'}}</span>
+          </div>
+        </div>
+      </a>
+    }
   </div>
 </section>
-<section id="about" class="scene">
-  <h2>{{tr('About me|نبذة عنّي')}}<b>.</b></h2>
-  <p>
-    {{tr('I’m Osama Sameh, a frontend developer based in Port Said, Egypt. I
-    work with Angular and TypeScript to build web applications in Arabic and
-    English.|أنا أسامة سامح، مطوّر واجهات أمامية من بورسعيد، مصر. أستخدم Angular
-    وTypeScript لبناء تطبيقات ويب بالعربية والإنجليزية.')}}
-  </p>
-  <p>
-    {{tr('My work focuses on tasks where a small interface decision matters. Can
-    a student tell if their place is confirmed? Can a customer switch languages
-    without restarting a booking? I build the forms, state management and API
-    connections behind those interactions.|أركّز على التفاصيل التي تؤثر في إتمام
-    المهمة. هل يعرف الطالب إن كان اشتراكه قد تأكّد؟ هل يستطيع العميل تغيير اللغة
-    دون إعادة الحجز من البداية؟ أطوّر النماذج وأدير حالة التطبيق وأربط الواجهة
-    بالبيانات لتحقيق ذلك.')}}
-  </p>
-  <div class="skills">
-    @for(skill of ['Angular','TypeScript','RxJS','Signals','Firebase','REST
-    APIs','Sass','Git'];track skill){<span>{{skill}}</span>}
+<section id="about" class="about-section" aria-labelledby="about-title">
+  <div class="about-heading">
+    <span class="eyebrow">{{tr('Experience behind every interface|خبرة وراء كل واجهة')}}</span>
+    <h2 id="about-title">{{tr('About me|نبذة عنّي')}}<b>.</b></h2>
   </div>
+  <div class="about-layout">
+  <div class="about-copy" [attr.dir]="l.arabic()?'rtl':'ltr'">
+  <span class="about-location"><span aria-hidden="true">●</span>{{tr('Based in Port Said, Egypt|من بورسعيد، مصر')}}</span>
+  <p>
+    {{tr('I’m Osama Sameh, a frontend developer specializing in Angular and TypeScript. I build bilingual web applications that turn complex workflows into clear, responsive experiences.|أنا أسامة سامح، مطوّر واجهات أمامية متخصص في Angular وTypeScript. أطوّر تطبيقات ويب بالعربية والإنجليزية، وأحوّل مسارات العمل المعقّدة إلى تجارب استخدام واضحة ومتجاوبة.')}}
+  </p>
+  <p>
+    {{tr('My experience spans course enrollment platforms, booking systems and role-based dashboards. I take projects from interface development through deployment, connecting APIs and Firebase, managing application state, and building authentication and real-time updates.|تشمل خبرتي منصات الاشتراك في الدورات، وأنظمة الحجز، ولوحات التحكم حسب الصلاحيات. أتولّى تنفيذ المشاريع من تطوير الواجهات حتى النشر، مع ربط خدمات API وFirebase، وإدارة حالة التطبيق، وتنفيذ تسجيل الدخول والتحديثات اللحظية.')}}
+  </p>
+  <p>
+    {{tr('Across independent projects and freelance work, I focus on maintainable components, consistent Arabic and English layouts, and the details that help people complete their tasks with confidence.|في مشاريعي المستقلة وأعمالي الحرة، أركّز على بناء مكوّنات قابلة للصيانة، وواجهات متسقة باللغتين، وتفاصيل تساعد المستخدم على إتمام مهامه بثقة.')}}
+  </p>
   <div class="links">
     <a class="btn main" target="_blank" [href]="li">LinkedIn ↗</a
     ><a class="btn" target="_blank" [href]="gh">GitHub ↗</a>
   </div>
-</section>
-<section id="experience">
-  <div>
-    <h2>{{tr('Experience|الخبرة')}}<b>.</b></h2>
-    <p>
-      {{tr('Independent projects, client work and technical training.|مشاريع
-      مستقلة وأعمال للعملاء وتدريب تقني.')}}
-    </p>
-    <br />
   </div>
-  <div class="timeline">
-    @for(j of jobs;track j[1]){
-    <article>
-      <span class="meta">{{tr(j[0])}}</span>
-      <h3>{{tr(j[1])}}</h3>
-      <strong>{{tr(j[2])}}</strong>
-      <p>{{tr(j[3])}}</p>
-      @if($first){<a routerLink="/projects/etqan"
-        >{{tr('Explore Etqan|استكشف إتقان')}} ↗</a
-      >}
-    </article>
-    }
+  <figure class="about-visual">
+    <img src="/images/port-said-about.png" width="1448" height="1086" loading="lazy" decoding="async"
+      [alt]="tr('Artwork inspired by Port Said’s waterfront and the Suez Canal Authority building|تصوّر فني مستوحى من واجهة بورسعيد البحرية ومبنى هيئة قناة السويس')" />
+  </figure>
+  </div>
+  <div class="about-toolkit">
+    <span class="about-toolkit-label">{{tr('Technologies I work with|التقنيات التي أستخدمها')}}</span>
+    <div class="skills">
+      @for(skill of ['Angular','TypeScript','RxJS','Signals','Firebase','REST APIs','Sass','Git'];track skill){<span>{{skill}}</span>}
+    </div>
+  </div>
+</section>
+<section id="experience" class="experience-section" aria-labelledby="experience-title">
+  <div class="experience-heading">
+    <span class="eyebrow">{{tr('From learning to delivery|من التعلّم إلى التنفيذ')}}</span>
+    <h2 id="experience-title">{{tr('Experience|الخبرة')}}<b>.</b></h2>
+    <p>{{tr('Independent projects and freelance work, from interface development to deployment.|مشاريع مستقلة وأعمال حرة، من تطوير الواجهات حتى النشر.')}}</p>
+  </div>
+  <div class="experience-content">
+    <div class="career-timeline">
+      @for(entry of experience;track entry.job[1]){
+      <article class="career-entry">
+        <span class="career-date">{{tr(entry.job[0])}}</span>
+        <div class="career-detail">
+          <h3>{{tr(entry.job[1])}}</h3>
+          <span class="career-context">{{tr(entry.job[2])}}</span>
+          <p>{{tr(entry.summary)}}</p>
+          <ul class="career-highlights">
+            @for(point of entry.highlights;track point){<li>{{tr(point)}}</li>}
+          </ul>
+          <ul class="career-tools" [attr.aria-label]="tr('Technologies and integrations|التقنيات والتكاملات')">
+            @for(tool of entry.tools;track tool){<li>{{tr(tool)}}</li>}
+          </ul>
+          @if(entry.projects.length){
+          <div class="career-projects" [attr.aria-label]="tr('Related projects|المشاريع المرتبطة')">
+            @for(project of entry.projects;track project.slug){
+              <a [routerLink]="['/projects',project.slug]">{{project.name}} <span aria-hidden="true">↗</span></a>
+            }
+          </div>
+          }
+        </div>
+      </article>
+      }
+    </div>
+    <div class="education-block">
+      <h3>{{tr('Education & training|التعليم والتدريب')}}</h3>
+      @for(entry of education;track entry[1]){
+        <article class="education-entry">
+          <span class="education-date">{{tr(entry[0])}}</span>
+          <div>
+            <h4>{{tr(entry[1])}}</h4>
+            <span class="career-context">{{tr(entry[2])}}</span>
+            <p>{{tr(entry[3])}}</p>
+          </div>
+        </article>
+      }
+    </div>
   </div>
 </section>
 <section id="services">
   <h2>{{tr('Services|الخدمات')}}<b>.</b></h2>
-  <div class="offerings">
-    @for(start of [0,4];track start){
-    <div>
-      @for(s of services.slice(start,start+4);track s[1]){
-      <details name="services" [open]="start+$index===4">
-        <summary>
-          <svg viewBox="0 0 24 24"><path [attr.d]="s[0]" /></svg>{{tr(s[1])}}
-        </summary>
-        <p>{{tr(s[2])}}</p>
-        <div class="try" [sample]="start+$index" [arabic]="l.arabic()"></div>
-        <button class="sub" (click)="open(0,s[1])">
-          {{tr('Discuss this service|ناقش الخدمة')}} ↗
-        </button>
-      </details>
-      }
+  <div class="service-list" [style.--count]="services.length">
+    @for(s of services;track s[1];let i=$index){
+    @let active = selectedService()===i;
+    <div class="service-choice">
+      <button [id]="'service-'+i" [attr.aria-expanded]="active"
+        [attr.aria-controls]="active?'service-preview':null"
+        (click)="chooseService(i)">
+        <small dir="ltr">0{{i+1}}</small>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="s[0]" /></svg>
+        {{tr(s[1])}}<span aria-hidden="true">{{active?'−':'+'}}</span>
+      </button>
+      @if(active){<p>{{tr(s[2])}}</p>}
     </div>
+    @if(active){
+      <div id="service-preview" role="region" [attr.aria-labelledby]="'service-'+i">
+        <div class="try" [sample]="i" [arabic]="l.arabic()"></div>
+        <button class="btn main" (click)="open(0,s[1])">{{tr('Discuss this service|ناقش الخدمة')}} ↗</button>
+      </div>
+    }
     }
   </div>
 </section>
-<section id="contact" class="scene">
-  <h2>{{tr('Let’s work|لنعمل')}}<br />{{tr('together|معًا')}}<b>.</b></h2>
+<section id="contact" class="contact-section" aria-labelledby="contact-title">
+  <div class="contact-copy" [attr.dir]="l.arabic()?'rtl':'ltr'">
+  <span class="eyebrow">{{tr('Get in touch|تواصل معي')}}</span>
+  <h2 id="contact-title">{{tr('Let’s work|لنعمل')}}<br />{{tr('together|معًا')}}<b>.</b></h2>
   <p>
     {{tr('Have a project in mind or a frontend role on your team? Tell me what
     you’re building.|عندك مشروع أو فرصة عمل في فريقك؟ احكي لي عن المنتج اللي
     بتطوّره.')}}
   </p>
-  <a dir="ltr" style="justify-self: start" [href]="'mailto:'+mail"
+  <a dir="ltr" class="contact-email" [href]="'mailto:'+mail"
     >{{mail}} ↗</a
   >
   <div class="links">
@@ -143,6 +185,8 @@
       {{tr(label)}}</button
     >}
   </div>
+  </div>
+  <div class="contact-lighthouse" aria-hidden="true"></div>
 </section>
 <dialog #modal>
   <div class="row">

@@ -22,6 +22,29 @@ export const defaults = {
   })),
 };
 export type Content = typeof defaults;
+// Saved CMS snapshots also include the original default copy.
+const previousEtqanCopy = {
+  "sub": "Course enrollment & student dashboards|اشتراكات الكورسات ولوحات الطلاب",
+  "lead": "I built an enrollment platform where students compare class times and teachers review requests without losing track of group capacity.|طوّرت منصة تتيح للطالب مقارنة مواعيد المجموعات، وتساعد المدرّس على مراجعة طلبات الاشتراك ومتابعة الأماكن المتاحة.",
+  "role": "I built both sides of the enrollment process, from course search and receipt upload to the teacher’s approval screen. I configured authentication, structured the Firestore data and deployed the application on Vercel.|نفّذت رحلة الاشتراك بالكامل، من البحث عن الكورس ورفع إيصال التحويل إلى مراجعة الطلب في لوحة المدرّس. جهّزت تسجيل الدخول وبنية البيانات في Firestore ونشرت التطبيق على Vercel."
+};
+const previousDawrakCopy = {
+  "sub": "Bilingual queue booking|حجز الأدوار بالعربية والإنجليزية",
+  "lead": "Dawrak helps visitors check a queue before leaving home. The booking demo uses sample data and does not reserve a real appointment.|يساعد دورك الزائر على معرفة وضع الطابور قبل مغادرة المنزل. النسخة التجريبية تستخدم بيانات توضيحية ولا تحجز موعدًا فعليًا.",
+  "role": "I developed the four-step flow for choosing a branch, selecting a service, reviewing details and confirming a booking. I also built the sign-in and ticket interfaces in Arabic and English.|نفّذت خطوات اختيار الفرع والخدمة ومراجعة البيانات وتأكيد الحجز، وبنيت شاشات الدخول والتذاكر بالعربية والإنجليزية."
+};
+function refreshProjectCopy(content: Content): Content {
+  const items = content.items.map((item, index) => {
+    const previous = item.slug === "etqan" ? previousEtqanCopy : item.slug === "dawrak" ? previousDawrakCopy : null;
+    if (!previous) return item;
+    const updated = { ...item };
+    for (const key of ["sub", "lead", "role"] as const) {
+      if (item[key] === previous[key]) updated[key] = defaults.items[index][key];
+    }
+    return updated;
+  });
+  return { ...content, items };
+}
 const localKey = "osama.preview.v1";
 const paired = (s: string) =>
   typeof s === "string" &&
@@ -29,6 +52,11 @@ const paired = (s: string) =>
   s.split("|").length === 2 &&
   s.split("|").every((v) => v.trim().length);
 export function check(c: Content, local: boolean) {
+  // Preserve edits in snapshots saved before SummariIQ was added.
+  if (c.items.length === 4 && projects[4]?.slug === "summariiq" &&
+      c.items.every((item, i) => item.slug === projects[i].slug)) {
+    c = { ...c, items: [...c.items, { ...defaults.items[4] }] };
+  }
   const image = (s: string) =>
     typeof s === "string" &&
     (!s ||
@@ -87,7 +115,7 @@ export class Portfolio {
         : this.local
           ? JSON.parse(localStorage.getItem(localKey) || "null")
           : null;
-      this.apply(saved ? check(saved, this.local) : defaults);
+      this.apply(saved ? refreshProjectCopy(check(saved, this.local)) : defaults);
     } catch {
       this.failed.set(true);
     } finally {

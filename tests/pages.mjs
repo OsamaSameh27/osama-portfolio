@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 const root = "dist/browser/";
 const home = readFileSync(root + "index.html", "utf8");
-test("six home sections and four projects", () => {
+test("six home sections and five projects", () => {
   for (const id of [
     "home",
     "work",
@@ -13,16 +13,23 @@ test("six home sections and four projects", () => {
     "contact",
   ])
     assert.ok(home.includes('id="' + id + '"'));
-  assert.equal(home.match(/class="case"/g).length, 4);
+  const links = [...home.split('id="work"')[1].split('</section>')[0].matchAll(/href="\/projects\/([^"]+)"/g)];
+  assert.deepEqual(links.map(m => m[1]), ["etqan", "dawrak", "summariiq", "time-lens", "herfa"]);
 });
 for (const [id, n] of Object.entries({
-  etqan: 5,
-  dawrak: 4,
-  "time-lens": 3,
-  herfa: 2,
+  etqan: 12,
+  dawrak: 12,
+  "time-lens": 6,
+  herfa: 8,
+  summariiq: 6,
 })) {
   test(id + " renders with its own title and gallery", () => {
     const html = readFileSync(root + "projects/" + id + "/index.html", "utf8");
+    assert.doesNotMatch(html, /Live mobile|<iframe\b|>Screenshot</);
+    if (id === "herfa" || id === "summariiq") {
+      assert.match(html, /Team project/);
+      assert.doesNotMatch(html.split('<footer')[0], /View live|>GitHub ↗/);
+    }
     assert.ok(home.includes("/projects/" + id));
     assert.ok(html.includes("Osama Sameh"));
     assert.ok(html.includes('class="steps"'));
