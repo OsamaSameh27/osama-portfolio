@@ -763,6 +763,9 @@ h1 {
   width: 26px;
   height: 2px;
 }
+html:lang(ar) .hero h1 + p {
+  padding-block-start: clamp(12px, 1.2vw, 22px);
+}
 .hero p {
   max-width: 41ch;
   font-size: clamp(16px, 1.36vw, 20px);
