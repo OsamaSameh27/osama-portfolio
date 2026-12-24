@@ -1,10 +1,15 @@
 <div dir="ltr" class="studio" [style.--accent]="draft().accent">
-  @if (!site.ready()) {
+  @if (!site.ready() || restoring()) {
     <p>Loading studio…</p>
   } @else if (!site.cloud && !site.local) {
     <div class="gate">
       <h2>Studio offline</h2>
       <a routerLink="/">← Portfolio</a>
+    </div>
+  } @else if (localDemo && previewAnalytics() && !session()) {
+    <div class="demo-studio">
+      <button (click)="previewAnalytics.set(false)">← Studio sign in</button>
+      <app-insights />
     </div>
   } @else if (!site.local && !session()) {
     <div class="gate">
@@ -13,6 +18,7 @@
       <button class="primary" type="button" [disabled]="busy() || !login()" (click)="enter()">
         {{busy() ? 'Signing in…' : 'Continue with Google'}}
       </button>
+      @if(localDemo){<button (click)="previewAnalytics.set(true)">Analytics preview · بيانات تجريبية</button>}
       <p role="status">{{ notice() }}</p>
     </div>
   } @else {
@@ -42,14 +48,14 @@
             : "Connected · Firestore"
         }}</span>
         <div>
-          <button (click)="reset()" [disabled]="busy()">Discard edits</button
+          @if(panel()!==4){<button (click)="reset()" [disabled]="busy()">Discard edits</button
           ><button
             class="primary"
             [disabled]="busy() || site.failed()"
             (click)="save()"
           >
             {{ busy() ? "Working…" : site.local ? "Save locally" : "Publish" }}
-          </button>
+          </button>}
         </div>
       </div>
       <h1>{{ names[panel()] }}<b>.</b></h1>
@@ -60,7 +66,9 @@
         </p>
       }
       <p role="status">{{ notice() }}</p>
+      @if(panel()===4){<app-insights [readReport]="session()?.report" />}
       @if (panel() === 0) {
+        <button class="stats-link" (click)="panel.set(4)">Analytics · إحصائيات الزيارات والمشاريع ↗</button>
         <div class="summary">
           <div>
             <small>PORTFOLIO</small>
@@ -124,7 +132,7 @@
             >
           </div>
         </div>
-      } @else {
+      } @else if (panel()!==4) {
         @let profile = panel() === 1;
         @let item = draft().items[selected()];
         @let p = projects[selected()];

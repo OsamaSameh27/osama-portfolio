@@ -34,7 +34,7 @@
         <span dir="ltr"><b>{{(step+1).toString().padStart(2,'0')}}</b> / {{p.shots.length.toString().padStart(2,'0')}}</span>
         <button (click)="zoom.showModal()">{{tr('Enlarge|تكبير')}} ↗</button>
       </div>
-      <div class="film">
+      <div class="film" (touchstart)="startSwipe($event)" (touchend)="endSwipe($event)">
         <button class="shot" (click)="zoom.showModal()">
           <img [src]="image(shot[0])" [alt]="tr(shot[1])" /></button
         >
@@ -59,7 +59,7 @@
           </button>
         </div>
       </div>
-    <div class="steps">
+    <div class="steps" #thumbs>
       @for(s of p.shots;track s[0]){
         <button [attr.aria-pressed]="step===$index" (click)="select($index)" [attr.aria-label]="tr(s[1])">
           <img [src]="image(s[0])" alt="" loading="lazy" />

@@ -257,8 +257,29 @@ class Study extends Page {
     const forward = (event.key === "ArrowRight") !== this.l.arabic();
     this.select(this.step + (forward ? 1 : -1));
   }
+  @ViewChild("thumbs") thumbs?: ElementRef<HTMLElement>;
+  private swipeStart?: Touch;
+  startSwipe(event: TouchEvent) {
+    this.swipeStart = event.touches.length === 1 ? event.touches[0] : undefined;
+  }
+  endSwipe(event: TouchEvent) {
+    const from = this.swipeStart;
+    this.swipeStart = undefined;
+    const to = event.changedTouches[0];
+    if (!from || !to || from.identifier !== to.identifier) return;
+    const dx = to.clientX - from.clientX;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(to.clientY - from.clientY) * 1.5) return;
+    this.select(this.step + ((dx < 0) !== this.l.arabic() ? 1 : -1));
+  }
   select(n: number) {
     this.step = (n + this.p.shots.length) % this.p.shots.length;
+    const rail = this.thumbs?.nativeElement;
+    const thumb = rail?.children[this.step];
+    if (rail && thumb && rail.scrollWidth > rail.clientWidth) {
+      const item = thumb.getBoundingClientRect();
+      const bounds = rail.getBoundingClientRect();
+      rail.scrollBy({ left: item.left + item.width / 2 - bounds.left - bounds.width / 2 });
+    }
     this.schedule();
   }
   constructor() {

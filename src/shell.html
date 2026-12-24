@@ -1,7 +1,6 @@
 @if (!admin()) {
 <header class="site-head" [class.scrolled]="scrolled()" [class.expanded]="menu">
   <a routerLink="/" fragment="home" class="logo" dir="ltr" aria-label="Osama Sameh" (click)="menu=false">OS<b>.</b></a>
-  <span id="current">{{tr(labels[active()])}}</span>
   <button id="lang" (click)="l.toggle();menu=false">
     <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 12h18"/></svg>
     {{tr('عربي|English')}}
@@ -28,7 +27,7 @@
         <div class="analytics-choice">
           <span>{{
             tr(
-              "Allow Google Analytics to measure visits and clicks?|تسمح باستخدام Google Analytics لقياس الزيارات والضغطات؟"
+              "Allow Google Analytics to measure page views, referral sources, country, device type and clicks?|تسمح باستخدام Google Analytics لقياس المشاهدات ومصدر الزيارة والدولة ونوع الجهاز والضغطات؟"
             )
           }}</span>
           <button (click)="metrics.choose(false)">

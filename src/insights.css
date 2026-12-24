@@ -1,0 +1,377 @@
+﻿:host {
+  display: block;
+  min-width: 0;
+}
+.insights {
+  --edge-color: #303030;
+  --dim: #adadad;
+  --orange: var(--a, #ff741d);
+  font:
+    500 14px/1.65 NotoArabic,
+    Arial,
+    sans-serif;
+  color: #f8f6f2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 17px;
+  padding: 16px 0;
+}
+.insights p {
+  color: var(--dim);
+  font: inherit;
+  font-size: 13px;
+  margin: 5px 0;
+  max-width: none;
+}
+.insights h3,
+.insights strong {
+  font-size: 18px;
+  line-height: 1.45;
+  letter-spacing: 0;
+  margin: 0;
+  font-weight: 700;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+  border: 1px solid var(--edge-color);
+  border-radius: 10px;
+  background: #121212;
+  padding: 9px 13px;
+  min-height: 42px;
+}
+button,
+summary {
+  cursor: pointer;
+}
+button:hover,
+summary:hover,
+a,
+.pair b,
+.daily b,
+td b {
+  color: var(--orange);
+}
+button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+button.primary {
+  background: var(--orange);
+  color: #111;
+  font-weight: 700;
+  border: 0;
+}
+.connection,
+.report-title,
+.daily,
+.pair,
+.property,
+.presets {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.connection > div,
+.report-title > div {
+  margin-inline-end: auto;
+}
+.property {
+  align-items: end;
+}
+.property details {
+  padding: 8px 0;
+  max-width: 420px;
+}
+.controls,
+.card,
+.connection,
+.metrics button {
+  border: 1px solid var(--edge-color);
+  border-radius: 16px;
+  background: #131313;
+  padding: 20px;
+  min-width: 0;
+}
+.controls {
+  background: #0c0c0c;
+}
+.presets {
+  gap: 7px;
+  margin-bottom: 14px;
+}
+.presets button {
+  padding: 4px 11px;
+  font-size: 13px;
+  min-height: 34px;
+  border-radius: 20px;
+}
+.filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.25fr) auto;
+  gap: 12px;
+  align-items: end;
+}
+label {
+  display: grid;
+  gap: 6px;
+  color: #bdbdbd;
+  font-size: 13px;
+  min-width: 0;
+}
+input,
+select {
+  width: 100%;
+  color: #fff;
+  box-sizing: border-box;
+  background: #1a1a1a;
+  color-scheme: dark;
+  font-size: 14px;
+}
+.insights [role="alert"],
+.sample {
+  color: #ffb679;
+}
+.report-title span {
+  margin-inline-start: 12px;
+}
+.metrics,
+.breakdown {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.metrics button {
+  text-align: start;
+  color: #c4c4c4;
+}
+.metrics b {
+  display: block;
+  font:
+    700 clamp(24px, 3vw, 42px)/1.25 Manrope,
+    Arial,
+    sans-serif;
+  color: #fff;
+  margin-top: 9px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.metrics button[aria-pressed="true"] {
+  background: #211910;
+  color: var(--orange);
+  border-color: var(--orange);
+}
+.chart {
+  display: flex;
+  height: 170px;
+  align-items: stretch;
+  margin: 22px 0 8px;
+  background: repeating-linear-gradient(
+    to top,
+    #292929 0 1px,
+    transparent 1px 25%
+  );
+  overflow-x: auto;
+}
+.chart button {
+  flex: 1 0 5px;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.chart i,
+.meter i {
+  display: block;
+  border-radius: 4px 4px 0 0;
+  background: var(--orange);
+}
+.chart i {
+  width: 76%;
+  max-width: 52px;
+  opacity: 0.55;
+}
+.chart button[aria-pressed="true"] i,
+.chart button:hover i {
+  opacity: 1;
+}
+.chart button[aria-pressed="true"] {
+  background: #ffffff0a;
+}
+.daily,
+.pair {
+  justify-content: space-between;
+}
+.daily span,
+small,
+.pair b,
+td {
+  font-family: Manrope, NotoArabic, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+small,
+summary {
+  color: #b9b9b9;
+}
+.card details {
+  margin-top: 16px;
+}
+.scroll,
+.group {
+  overflow: auto;
+  max-height: 320px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  font-size: 14px;
+  margin-top: 10px;
+}
+th,
+td {
+  text-align: center;
+  border-bottom: 1px solid #ffffff12;
+  padding: 10px 7px;
+}
+th {
+  color: #aaa;
+  font-size: 12px;
+  font-weight: 500;
+  position: sticky;
+  top: 0;
+  background: #131313;
+}
+th:first-child,
+td:first-child {
+  text-align: right;
+}
+.report-project {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: none;
+  padding: 0;
+  font-weight: 700;
+  background: none;
+}
+.report-project img {
+  width: 70px;
+  aspect-ratio: 2;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.breakdown {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.pair {
+  font-size: 14px;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+.meter {
+  border-radius: 8px;
+  background: #ffffff0e;
+  height: 5px;
+  margin-top: 6px;
+}
+.meter i {
+  height: 100%;
+  border-radius: inherit;
+}
+.explain {
+  border-right: 2px solid #555;
+  padding-inline-start: 14px;
+}
+@media (max-width: 1100px) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 650px) {
+  .connection,
+  .controls,
+  .card {
+    padding: 14px;
+  }
+  .breakdown {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .metrics {
+    gap: 5px;
+  }
+  .metrics button {
+    padding: 10px 6px;
+    font-size: 11px;
+    border-radius: 10px;
+  }
+  .metrics b {
+    font-size: clamp(15px, 5vw, 24px);
+    overflow-wrap: anywhere;
+  }
+  .filters {
+    gap: 8px;
+  }
+  input,
+  select,
+  button {
+    font-size: 13px;
+    padding: 8px 5px;
+  }
+  .report-project img {
+    display: none;
+  }
+  th,
+  td {
+    padding: 9px 4px;
+    font-size: 12px;
+  }
+  .presets button {
+    padding: 3px 7px;
+    font-size: 12px;
+  }
+  .chart {
+    height: 135px;
+  }
+  .property label {
+    width: 100%;
+  }
+}
+
+.projects-table {
+  max-height: none;
+}
+.insights summary {
+  font-size: 14px;
+  letter-spacing: 0;
+  padding: 8px 0;
+  gap: 12px;
+}
+.insights .property summary {
+  padding: 0;
+}
+.insights .report-project {
+  width: 100%;
+  text-align: start;
+}
+
+.insights .connection strong {
+  color: #fff;
+}
+.insights .pair span {
+  font-size: 13px;
+}
+.insights .pair bdi {
+  max-width: 100%;
+}
+.insights :focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}

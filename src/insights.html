@@ -1,0 +1,230 @@
+﻿<section dir="rtl" class="insights" aria-label="إحصائيات الموقع">
+  <div class="connection">
+    <div>
+      <strong>إحصائيات الموقع</strong>
+      <p>
+        {{readReport ? 'تقارير Google Analytics من الخادم · قراءة فقط' :
+        'المعاينة المحلية لا تتصل بحساب Google.'}}
+      </p>
+    </div>
+    @if(!readReport && !demo()){
+    <button (click)="example()">معاينة ببيانات تجريبية</button>
+    }
+  </div>
+  @if(readReport || demo()){
+  <div class="controls">
+    <div class="presets">
+      @for(n of [1,7,30,90];track n){<button
+        (click)="preset(n)"
+        [disabled]="busy()"
+      >
+        {{n===1?'اليوم':n===7?'آخر 7 أيام':'آخر '+n+' يومًا'}}</button
+      >}
+    </div>
+    <div class="filters">
+      <label
+        >من<input
+          type="date"
+          [value]="filter.start"
+          (input)="filter.start=$any($event.target).value"
+          [max]="today"
+          [disabled]="busy()"
+      /></label>
+      <label
+        >إلى<input
+          type="date"
+          [value]="filter.end"
+          (input)="filter.end=$any($event.target).value"
+          [max]="today"
+          [disabled]="busy()"
+      /></label>
+      <label
+        >نطاق التقرير<select
+          [value]="filter.slug"
+          (input)="filter.slug=$any($event.target).value"
+          [disabled]="busy()"
+        >
+          <option value="">كل الموقع</option>
+          @for(p of projects;track p.slug){
+          <option [value]="p.slug">{{p.name}}</option>
+          }
+        </select></label
+      >
+      @if(readReport){<button
+        class="primary"
+        [disabled]="busy()"
+        (click)="refresh()"
+      >
+        تحديث التقرير</button
+      >} @else if(demo()){<button class="primary" (click)="example()">
+        تطبيق على المثال</button
+      >}
+    </div>
+  </div>
+  } @if(busy()){
+  <p role="status">جارٍ تحميل البيانات…</p>
+  } @if(error()){
+  <p role="alert">{{error()}}</p>
+  } @if(data();as r){
+  <div class="report-title">
+    <div>
+      @if(demo()){<strong class="sample">بيانات تجريبية فقط</strong>} @else
+      {<strong>GA4 · {{appliedProperty}}</strong>}
+      <span>{{applied.slug || 'كل الموقع'}}</span>
+      <p dir="ltr">{{applied.start}} → {{applied.end}} · {{r.zone}}</p>
+    </div>
+    @if(!demo()){<button (click)="download()">تنزيل CSV ↓</button>}
+    @if(applied.slug){<button (click)="drill('')" [disabled]="busy()">
+      كل الموقع</button
+    >}
+  </div>
+  @if(!demo()){
+  <p>آخر طلب للتقرير {{updated}}. قد تتأخر بيانات اليوم عن وقت الزيارة.</p>
+  @if(!r.totals.views){
+  <p role="status">
+    لا توجد مشاهدات مسجّلة في الفترة المحددة. تحقّق من الموقع والتتبّع أو غيّر
+    الفترة.
+  </p>
+  } @if(r.limited){
+  <p>قد تكون بعض النتائج مجمّعة أو محدودة بسبب إعدادات Google Analytics.</p>
+  } }
+  <div class="metrics">
+    @for(m of metrics;track m.key){
+    <button (click)="metric.set(m.key)" [attr.aria-pressed]="metric()===m.key">
+      {{m.label}}<b dir="ltr">{{num(r.totals[m.key])}}</b>
+    </button>
+    }
+  </div>
+  <div class="card">
+    <div class="daily">
+      <h3>النشاط اليومي</h3>
+      @if(r.days[selected()];as d){<span dir="ltr"
+        >{{d.label}} · <b>{{num(d[metric()])}}</b></span
+      >}
+    </div>
+    <div class="chart" dir="ltr" aria-label="النشاط حسب التاريخ">
+      @for(d of r.days;track d.label){
+      <button
+        [attr.aria-label]="d.label+' · '+d[metric()]"
+        [attr.aria-pressed]="selected()===$index"
+        (focus)="selected.set($index)"
+        (mouseenter)="selected.set($index)"
+        (click)="selected.set($index)"
+      >
+        <i [style.height.%]="100*d[metric()]/maxDay()"></i>
+      </button>
+      }
+    </div>
+    <div class="daily" dir="ltr">
+      <small>{{applied.start}}</small><small>{{applied.end}}</small>
+    </div>
+    <details>
+      <summary>عرض الأرقام حسب اليوم</summary>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>التاريخ</th>
+              <th>الزوار</th>
+              <th>الجلسات</th>
+              <th>المشاهدات</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for(d of r.days;track d.label){
+            <tr>
+              <td dir="ltr">{{d.label}}</td>
+              <td>{{num(d.visitors)}}</td>
+              <td>{{num(d.visits)}}</td>
+              <td>{{num(d.views)}}</td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </div>
+  <div class="card">
+    <h3>مشاهدات المشاريع</h3>
+    <p>اضغط على اسم المشروع لعرض مصادر زياراته وتفاصيله اليومية.</p>
+    <div class="scroll projects-table">
+      <table>
+        <thead>
+          <tr>
+            <th>المشروع</th>
+            <th>الزوار</th>
+            <th>الجلسات</th>
+            <th>المشاهدات</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for(p of projectRows();track p.slug){
+          <tr>
+            <td>
+              <button
+                class="report-project"
+                [disabled]="busy()"
+                (click)="drill(p.slug)"
+              >
+                <img [src]="'/images/'+p.cover" alt="" />{{p.label}}
+              </button>
+            </td>
+            <td>{{num(p.visitors)}}</td>
+            <td>{{num(p.visits)}}</td>
+            <td><b>{{num(p.views)}}</b></td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="breakdown">
+    @for(group of groups();track group.name){
+    <section class="card">
+      <h3>{{group.name}}</h3>
+      <p>الزوّار · المشاهدات</p>
+      <div class="group">
+        @for(item of group.rows;track $index){
+        <div class="pair">
+          <bdi>{{item.label}}</bdi
+          ><span
+            >{{num(item.visitors)}} زائر ·
+            <b>{{num(item.views)}}</b> مشاهدة</span
+          >
+        </div>
+        <div class="meter">
+          <i [style.width.%]="100*item.views/group.peak"></i>
+        </div>
+        }@empty{
+        <p>لا توجد بيانات</p>
+        }
+      </div>
+    </section>
+    }
+    <section class="card">
+      <h3>التفاعل</h3>
+      <p>عدد مرات تنفيذ كل إجراء</p>
+      @for(a of r.actions;track a.label){
+      <div class="pair">
+        <span>{{actionLabel[a.label]}}</span><b>{{num(a.count)}}</b>
+      </div>
+      }
+    </section>
+  </div>
+  <p class="explain">
+    الزوّار تقدير للمستخدمين المميّزين في الفترة، والجلسات زيارات قد تشمل عدة
+    صفحات. المشاهدات تشمل التكرار. قد يظهر الزائر نفسه في أكثر من يوم أو مشروع،
+    لذلك لا تجمع أعداد الزوار. فتح نموذج التواصل أو بدء رسالة لا يعني أن الرسالة
+    أُرسلت.
+  </p>
+  } @else if(!busy()){
+  <div class="card">
+    <h3>كيف تُحسب الزيارات؟</h3>
+    <p>
+      يعرض التقرير مشاهدات الصفحات العامة المسجّلة بعد موافقة الزائر. دخول صفحة
+      المشروع يُحسب مشاهدة، أمّا مرور الماوس على صورته في الرئيسية فلا يُحسب. لا
+      تشمل الأرقام زيارات لوحة الإدارة أو المعاينة المحلية.
+    </p>
+  </div>
+  }
+</section>

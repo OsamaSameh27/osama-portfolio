@@ -10,7 +10,7 @@
   display: flex;
   align-items: center;
   gap: clamp(10px, 1.3vw, 20px);
-  padding: 20px 0;
+  padding: 15px 0;
   text-align: start;
   font: 600 clamp(16px, 1.4vw, 21px)/1.5 Manrope, NotoArabic, sans-serif;
   transition: color .25s;
@@ -20,7 +20,7 @@
 .service-choice button span { margin-inline-start: auto; font-weight: 400; }
 .service-choice button[aria-expanded=true],
 .service-choice button[aria-expanded=true] small { color: var(--a); }
-.service-choice p { margin: -6px 0 22px; font-size: 15px; line-height: 1.75; }
+#services .service-choice p { margin: -6px 0 15px; font-size: 15px; line-height: 1.55; }
 #service-preview {
   grid-column: 2;
   grid-row: 1 / span var(--count);

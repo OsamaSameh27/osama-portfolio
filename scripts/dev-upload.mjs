@@ -1,4 +1,5 @@
 import { createServer } from "node:http";
+import analytics from "../api/analytics.mjs";
 import upload from "../api/upload.mjs";
 
 // Keep the same authenticated handler in Angular development and on Vercel.
@@ -13,7 +14,13 @@ export function uploadServer() {
       res.end(JSON.stringify(data));
     };
     const fail = (code) => res.status(code).json({ error: true });
-    if (req.url !== "/api/upload") return fail(404);
+    const handler =
+      req.url === "/api/analytics"
+        ? analytics
+        : req.url === "/api/upload"
+          ? upload
+          : null;
+    if (!handler) return fail(404);
     if (req.method !== "POST") return fail(405);
     if (req.headers["content-type"]?.split(";")[0] !== "application/json")
       return fail(415);
@@ -30,7 +37,7 @@ export function uploadServer() {
       return fail(400);
     }
     try {
-      await upload(req, res);
+      await handler(req, res);
     } catch {
       if (!res.headersSent) fail(500);
     }

@@ -7,7 +7,7 @@ server.listen(0, "127.0.0.1");
 await once(server, "listening");
 server.unref();
 export default {
-  "^/api/upload$": {
+  "^/api/(upload|analytics)$": {
     target: "http://127.0.0.1:" + server.address().port,
     changeOrigin: true,
   },

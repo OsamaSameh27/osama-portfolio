@@ -1,3 +1,4 @@
+import { Insights } from "./insights";
 import {
   Component,
   inject,
@@ -12,7 +13,7 @@ import { Portfolio, defaults, check } from "./content";
 import { projects } from "./data";
 import { settings } from "./runtime-config";
 type Login = Awaited<ReturnType<typeof import("./cloud").prepareLogin>>;
-type Account = Awaited<ReturnType<Login>>;
+type Account = NonNullable<Awaited<ReturnType<Login>>>;
 const messages: Record<string, string> = {
   "auth/popup-closed-by-user":
     "Sign-in cancelled. Select your Google account to continue.",
@@ -28,7 +29,7 @@ const messages: Record<string, string> = {
 };
 @Component({
   selector: "app-admin",
-  imports: [RouterLink],
+  imports: [RouterLink, Insights],
   templateUrl: "./admin.html",
   styleUrl: "./admin.css",
 })
@@ -38,23 +39,31 @@ export class Admin {
   site = inject(Portfolio);
   meta = inject(Meta);
   session = signal<Account | null>(null);
+  restoring = signal(this.site.cloud);
   busy = signal(false);
   notice = signal("");
   panel = signal(0);
+  previewAnalytics = signal(false);
+  localDemo = typeof window !== "undefined" && ["127.0.0.1","localhost","[::1]"].includes(location.hostname);
   selected = signal(0);
   draft = signal(structuredClone(defaults));
-  names = ["Overview", "Profile", "Projects", "Appearance"];
+  names = ["Overview", "Profile", "Projects", "Appearance", "Analytics"];
   projects = projects;
   cloudName = settings.cloud;
   constructor() {
     afterNextRender(async () => {
       if (!this.site.cloud) return;
       try {
-        this.login.set(await (await import("./cloud")).prepareLogin());
+        const login = await (await import("./cloud")).prepareLogin();
+        if (this.lifetime.destroyed) return;
+        this.login.set(login);
+        await this.enter(true);
       } catch {
         this.notice.set(
           "Could not load Google sign-in. Reload the page to retry.",
         );
+      } finally {
+        this.restoring.set(false);
       }
     });
     inject(Title).setTitle("Portfolio studio · Osama Sameh");
@@ -63,21 +72,17 @@ export class Admin {
   }
   ngOnDestroy() {
     this.meta.removeTag('name="robots"');
-    void this.session()?.logout();
   }
-  async enter() {
+  async enter(restore = false) {
     const login = this.login();
     if (!login || this.busy()) return;
     this.busy.set(true);
     this.notice.set("");
     try {
-      const account = await login();
-      if (this.lifetime.destroyed) {
-        await account.logout();
-        return;
-      }
+      const account = await login(restore);
+      if (!account || this.lifetime.destroyed) return;
       this.session.set(account);
-      await this.site.load();
+      if (!restore) await this.site.load();
     } catch (error) {
       const code = (error as { code?: string })?.code || "";
       this.notice.set(

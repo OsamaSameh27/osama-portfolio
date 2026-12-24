@@ -262,3 +262,7 @@ input[type="color"] {
     gap: 2px;
   }
 }
+
+.demo-studio{grid-column:1/-1;width:min(100%,1040px);margin:auto;min-width:0}
+.stats-link{border:1px solid #ffffff26;color:var(--a);margin-top:14px}
+@media(max-width:900px){.workspace{padding:8px}.studio{padding:10px}.studio aside div{gap:3px}.studio aside button{font-size:13px}}

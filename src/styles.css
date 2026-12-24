@@ -778,6 +778,9 @@ h1 {
   margin-bottom: 32px;
 }
 .work-heading h2 { margin: 0; }
+#work .work-heading { margin-bottom: clamp(14px, 1.6vw, 22px); }
+#services > h2 { margin-bottom: 16px; }
+html:lang(ar) :is(#about, #experience, #work, #services, #contact) h2 { line-height: 1.23; }
 
 .work-list {
   position:relative;
@@ -986,7 +989,7 @@ details p {
   font-size: clamp(55px, 7vw, 105px);
 }
 #contact p {
-  margin-bottom: 22px;
+  margin-bottom: 14px;
   width: 51%;
 }
 #contact:before {
@@ -1024,7 +1027,7 @@ details p {
 #contact .contact-copy { z-index: 1; align-self: start; }
 #contact .eyebrow { color: var(--a); }
 #contact .contact-copy h2 {
-  margin: 16px 0 24px;
+  margin: 6px 0 12px;
   font-size: clamp(52px, 6vw, 88px);
 }
 #contact .contact-copy p {
@@ -1032,7 +1035,7 @@ details p {
   max-width: 42ch;
   color: #bdbdbd;
   font-size: clamp(16px, 1.3vw, 20px);
-  line-height: 1.8;
+  line-height: 1.55;
 }
 #contact .contact-email {
   display: inline-block;
@@ -1241,11 +1244,6 @@ dialog[open] {
   #lang {
     margin-inline-start: auto;
   }
-  #current {
-    display: block;
-    color: var(--a);
-    font-size: 13px;
-  }
   .hero {
     display: flex;
     flex-direction: column;
@@ -1348,11 +1346,6 @@ dialog[open] {
   }
   header {
     gap: 14px;
-  }
-}
-@media (min-width: 761px) {
-  #current {
-    display: none;
   }
 }
 @media (min-width: 761px) {
@@ -1630,7 +1623,7 @@ html:lang(ar) :is(h3, h4, .btn) {
   font-weight: 650;
 }
 html:lang(ar) :is(p, .career-highlights, .notes p) {
-  line-height: 1.9;
+  line-height: 1.55;
 }
 html:lang(ar) :is(.work-description p, .career-context, .education-entry p) {
   font-size: 14px;

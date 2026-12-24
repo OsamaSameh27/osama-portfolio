@@ -10,9 +10,9 @@
     top: 110px;
   }
 }
-#experience .experience-heading h2 { margin: 14px 0 22px; }
+#experience .experience-heading h2 { margin: 6px 0 10px; }
 #experience .experience-heading .eyebrow { color: var(--a); }
-#experience .experience-heading p { font-size: 16px; max-width: 29ch; color: #969696; line-height: 1.8; }
+#experience .experience-heading p { font-size: 16px; max-width: 29ch; color: #969696; line-height: 1.55; }
 #experience .experience-content { min-width: 0; }
 #experience .career-entry {
   display: grid;
@@ -44,9 +44,9 @@
 #experience .career-entry:last-child .career-detail { padding-bottom: 8px; }
 #experience .career-detail h3 { font-size: clamp(22px, 2vw, 29px); line-height: 1.4; margin: 0 0 6px; }
 #experience .career-context { display: block; color: #888; font-size: 13px; line-height: 1.7; }
-#experience .career-detail p { font-size: 16px; color: #ccc; line-height: 1.75; margin: 18px 0 14px; max-width: none; }
-#experience .career-highlights { margin: 0; padding-inline-start: 18px; color: #a2a2a2; font-size: 14px; line-height: 1.8; }
-#experience .career-highlights li + li { margin-top: 9px; }
+#experience .career-detail p { font-size: 16px; color: #ccc; line-height: 1.55; margin: 10px 0 8px; max-width: none; }
+#experience .career-highlights { margin: 0; padding-inline-start: 18px; color: #a2a2a2; font-size: 14px; line-height: 1.55; }
+#experience .career-highlights li + li { margin-top: 5px; }
 #experience .career-highlights li::marker { color: #626262; }
 #experience .career-tools { list-style: none; display: flex; flex-wrap: wrap; gap: 7px; margin: 20px 0 0; padding: 0; }
 #experience .career-tools li { border: 1px solid #ffffff1a; border-radius: 5px; padding: 5px 9px; color: #a9a9a9; font-size: 11px; line-height: 1.5; }
@@ -55,12 +55,12 @@
 #experience .career-projects a:hover { border-color: var(--a); }
 #experience .career-projects a span { color: var(--a); }
 #experience .education-block { margin-top: 38px; padding-top: 28px; border-top: 1px solid #ffffff1a; }
-#experience .education-block > h3 { font-size: 21px; margin: 0 0 26px; }
+#experience .education-block > h3 { font-size: 21px; margin: 0 0 16px; }
 #experience .education-entry { display: grid; grid-template-columns: 125px minmax(0, 1fr); gap: 20px; }
 #experience .education-entry + .education-entry { margin-top: 26px; }
-#experience .education-date { font-size: 11px; color: #888; line-height: 1.8; padding-top: 4px; }
+#experience .education-date { font-size: 11px; color: #888; line-height: 1.55; padding-top: 4px; }
 #experience .education-entry h4 { font-size: 17px; font-weight: 500; line-height: 1.5; margin: 0 0 5px; }
-#experience .education-entry p { font-size: 13px; color: #999; line-height: 1.8; max-width: none; margin-top: 8px; }
+#experience .education-entry p { font-size: 13px; color: #999; line-height: 1.55; max-width: none; margin-top: 8px; }
 @media (max-width: 1000px) {
   #experience.experience-section { grid-template-columns: minmax(0, 1fr); gap: 34px; }
   #experience .experience-heading p { max-width: 55ch; }

@@ -26,7 +26,7 @@
 }
 .study .eyebrow { color: var(--a); line-height: 1.65; }
 .study .eyebrow::before { flex: none; }
-.study .lead { font-size: clamp(16px, 1.4vw, 20px); line-height: 1.75; margin: 0; }
+.study .lead { font-size: clamp(16px, 1.4vw, 20px); line-height: 1.55; margin: 0; }
 .intro .links { margin-top: 18px; }
 .intro .links:empty { display: none; }
 .intro .btn { min-height: 44px; font-size: 14px; }
@@ -61,7 +61,7 @@
 .viewer .caption { margin: 16px 0; align-items: center; }
 .caption .shot-info { display: block; }
 .shot-info h2 { font-size: clamp(21px, 2vw, 28px); letter-spacing: -.025em; margin: 0; }
-.shot-info p { margin: 7px 0 0; color: #aaa; max-width: none; font-size: 15px; }
+.viewer .shot-info p { line-height: 1.5; margin: 5px 0 0; color: #aaa; max-width: none; font-size: 15px; }
 .caption .arrows { flex: none; gap: 10px; }
 .arrows button { border: 1px solid #393939; width: 46px; height: 46px; background: transparent; }
 .study .viewer .steps { display: flex; gap: 12px; padding: 5px; }
@@ -126,7 +126,7 @@
   border-top: 1px solid var(--line);
 }
 .notes h3 { margin: 12px 0 0; font-size: clamp(24px, 2.2vw, 34px); }
-.notes p { font-size: clamp(16px, 1.3vw, 18px); margin: 0; line-height: 1.85; color: #ccc; }
+.study .notes p { font-size: clamp(16px, 1.3vw, 18px); margin: 0; line-height: 1.6; color: #ccc; }
 .notes summary { font-size: 18px; padding: 16px 0; }
 .notes details[open] summary { color: var(--a); }
 .notes .sub { margin-top: 22px; padding-bottom: 5px; }
@@ -149,19 +149,37 @@ dialog.role-zoom img { min-width: 0; }
 }
 @media (max-width: 960px) {
   .study-layout { display: block; padding-block: 24px; }
-  .study .viewer { position: static; margin-bottom: 26px; }
+  .study .viewer {
+    position: static; margin: 0 0 22px; display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    grid-template-areas: "tools arrows" "photo photo" "thumbs thumbs" "info info" "note note";
+    gap: 8px; align-items: center;
+  }
+  .viewer .tools { grid-area: tools; padding: 0; gap: 8px; flex-wrap: nowrap; }
+  .viewer .tools span { margin-inline-end: 0; white-space: nowrap; }
+  .viewer .caption { display: contents; }
+  .viewer .caption .arrows { grid-area: arrows; gap: 5px; }
+  .viewer .film { grid-area: photo; touch-action: pan-y pinch-zoom; }
+  .viewer .shot-info { grid-area: info; }
+  .viewer .demo-note { grid-area: note; margin: 0; line-height: 1.5; }
+  .viewer .shot-info h2 { font-size: 18px; line-height: 1.45; }
+  .viewer .shot-info p { font-size: 14px; line-height: 1.5; margin-top: 3px; }
+  .study .viewer .steps, .study .viewer:has(.demo-note) .steps {
+    grid-area: thumbs; display: flex; flex-wrap: nowrap; min-width: 0;
+    gap: 10px; overflow-x: auto; padding: 5px; scrollbar-width: none;
+    overscroll-behavior-x: contain; scroll-snap-type: x proximity;
+  }
+  .study .viewer .steps button {
+    flex: 0 0 clamp(66px, 21%, 100px); scroll-snap-align: center;
+    min-height: 40px; background: transparent; padding: 0;
+  }
+  .viewer .steps img { aspect-ratio: 2; border-radius: 5px; object-fit: contain; }
+
   .study .intro, .study .notes { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .intro h1 { margin-bottom: 10px; }
-  .study .viewer .steps { flex-wrap: nowrap; }
-  .viewer .steps button { flex-basis: 24%; }
   .steps span { display: none; }
-  .steps img { aspect-ratio: 1.6; border-radius: 5px; }
-  .viewer .caption { align-items: flex-start; gap: 10px; margin: 18px 0; }
-  .shot-info p { font-size: 14px; }
-  .caption .arrows { gap: 5px; }
-  .arrows button { width: 37px; height: 37px; }
-  .viewer .tools { gap: 2px; }
-  .tools button { padding: 8px 6px; font-size: 12px; }
+  .arrows button { width: 38px; height: 38px; }
+  .tools button { padding: 8px 3px; font-size: 12px; }
   .tools span, .breadcrumb .meta { font-size: 11px; }
   .study .onward { font-size: 13px; }
   .next-project img { display: none; }
