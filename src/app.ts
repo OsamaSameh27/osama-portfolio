@@ -369,7 +369,13 @@ export class App extends Page {
         this.active.set(e.url.includes("projects/") ? 1 : 0);
       }
     });
-    afterNextRender(() => this.spy());
+    afterNextRender(() => {
+      this.spy();
+      if (doc.documentElement.classList.contains("opening")) {
+        import("./intro").then(({ playIntro }) => playIntro(doc))
+          .catch(() => doc.documentElement.classList.remove("opening"));
+      }
+    });
   }
   @HostListener("document:click", ["$event"])
   onDownload(event: MouseEvent) {

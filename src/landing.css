@@ -393,3 +393,25 @@ header.site-head {
     transform: translateY(10px);
   }
 }
+
+html.opening .site-head .logo { visibility: hidden; }
+html.opening:not(:has(.brand-intro))::after,
+.brand-intro {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #070707;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.brand-intro > div {
+  display: flex;
+  font: 800 min(12vw, 15vh, 112px)/1.35 Manrope, sans-serif;
+  letter-spacing: -.095em;
+  white-space: nowrap;
+}
+.brand-intro span { flex: none; }
+.brand-intro span:nth-child(even) { overflow: hidden; letter-spacing: -.05em; }
+.brand-intro span:last-child { color: var(--a); margin-left: .04em; transform-origin: 50% 75%; }

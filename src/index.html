@@ -10,6 +10,17 @@
       content="Angular and TypeScript developer in Port Said, Egypt. Explore booking systems, dashboards and bilingual interfaces by Osama Sameh."
     />
     <meta name="theme-color" content="#070707" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
+    <script>
+      // Cover the prerendered home page until the animated wordmark is ready.
+      try {
+        if (location.pathname === "/" && !location.hash &&
+            matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+          document.documentElement.classList.add("opening");
+          setTimeout(() => document.documentElement.classList.remove("opening"), 5000);
+        }
+      } catch {}
+    </script>
   </head>
   <body>
     <app-root></app-root>
