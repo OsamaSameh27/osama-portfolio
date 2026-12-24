@@ -3,6 +3,8 @@ export default async function upload(req, res) {
   res.setHeader("Cache-Control", "no-store");
   const fail = (status) => res.status(status).json({ error: true });
   if (req.method !== "POST") return fail(405);
+  const token = req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1];
+  if (!token) return fail(401);
   const {
     FIREBASE_API_KEY: key,
     FIREBASE_ADMIN_UID: uid,
@@ -11,8 +13,6 @@ export default async function upload(req, res) {
     CLOUDINARY_API_SECRET: secret,
   } = process.env;
   if (!key || !uid || !cloud || !apiKey || !secret) return fail(503);
-  const token = req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1];
-  if (!token) return fail(401);
   try {
     const lookup = await fetch(
       "https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" +

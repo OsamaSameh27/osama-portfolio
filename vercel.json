@@ -2,5 +2,11 @@
   "framework": null,
   "buildCommand": "npm run build",
   "outputDirectory": "dist/browser",
-  "cleanUrls": true
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/projects/((?!etqan$|dawrak$|time-lens$|herfa$|summariiq$)[a-z0-9-]+)",
+      "destination": "/"
+    }
+  ]
 }

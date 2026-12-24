@@ -1,6 +1,7 @@
+import {computed,effect} from "@angular/core";
 import { Metrics } from "./metrics";
 import { ViewportScroller } from "@angular/common";
-import { Portfolio } from "./content";
+import { Portfolio,toProject } from "./content";
 
 import {
   DestroyRef,
@@ -27,7 +28,7 @@ import {
   NavigationEnd,
 } from "@angular/router";
 import { Meta, Title } from "@angular/platform-browser";
-import { projects, services, jobs, experience, education } from "./data";
+import { projects, services } from "./data";
 import { demo } from "./samples.js";
 
 @Injectable({ providedIn: "root" })
@@ -69,10 +70,19 @@ class Page {
   site = inject(Portfolio);
   l = inject(Locale);
   tr = (s: string) => this.l.text(s);
-  gh = "https://github.com/OsamaSameh27";
-  li = "https://www.linkedin.com/in/osama-sameh-39819a363/";
-  mail = "oo215881@gmail.com";
+  get gh(){return this.site.content().links.gh}
+  get li(){return this.site.content().links.li}
+  get mail(){return this.site.content().links.mail}
+  private visible=computed(()=>{
+    const c=this.site.content();
+    return c.order.map(slug=>{
+      const index=c.items.findIndex(p=>p.slug===slug);
+      return {index,project:toProject(c.items[index])};
+    }).filter(entry=>!c.items[entry.index].hidden)
+  })
+  get work(){return this.visible()}
   image(key: string) {
+    if (/^(https:|data:)/.test(key))return key;
     if (key === "daw-en.png" && this.l.arabic()) key = "daw-ar.png";
     if (key.endsWith(".png")) return "/images/" + key;
     return (
@@ -86,11 +96,6 @@ class Page {
   title = inject(Title);
   meta = inject(Meta);
 }
-// Keep saved editor records in their original order.
-const workOrder = ["etqan", "dawrak", "summariiq", "time-lens", "herfa"].map(slug => {
-  const index = projects.findIndex(p => p.slug === slug);
-  return { index, project: projects[index] };
-});
 @Directive({ selector: "[sample]" })
 class Sample {
   el = inject(ElementRef);
@@ -107,16 +112,16 @@ class Sample {
   templateUrl: "./home.html",
 })
 class Home extends Page {
-  work = workOrder;
-  services = services;
+
+  get services(){return this.site.content().services.map((row,i)=>[services[i][0],...row])}
   selectedService = signal(1);
   chooseService(i: number) {
     const collapse = this.selectedService() === i && matchMedia("(max-width: 800px)").matches;
     this.selectedService.set(collapse ? -1 : i);
   }
-  jobs = jobs;
-  experience = experience;
-  education = education;
+  get jobs(){return this.site.content().jobs}
+  get experience(){return this.site.content().career.map((e,i)=>({...e,job:this.jobs[i],projects:this.work.map(w=>w.project).filter(p=>e.related.includes(p.slug))}))}
+  get education(){return [this.jobs[3],this.jobs[2]]}
   labels = [
     "Start a project|ابدأ مشروع",
     "Message me|ابعت رسالة",
@@ -198,8 +203,10 @@ class Home extends Page {
 class Study extends Page {
   activeRole = 0;
   route = inject(ActivatedRoute);
-  i = 0;
-  p = projects[0];
+  slug=signal("");
+  get position(){return this.work.findIndex(w=>w.project.slug===this.slug())}
+  get i(){return this.work[this.position]?.index??0}
+  get p(){return this.work[this.position]?.project??projects[0]}
   step = 0;
   paused = false;
   private changeDetector = inject(ChangeDetectorRef);
@@ -224,7 +231,7 @@ class Study extends Page {
   }
 
   get shot() {
-    return this.p.shots[this.step];
+    return this.p.shots[this.step]??this.p.shots[0];
   }
   shotTitle(key: string) {
     return this.p.shots.find(([file]) => file === key)?.[1] ?? "";
@@ -241,8 +248,8 @@ class Study extends Page {
     this.showShot(key, true);
   }
   get nextWork() {
-    const position = workOrder.findIndex(entry => entry.index === this.i);
-    return workOrder[(position + 1) % workOrder.length];
+    const position = this.work.findIndex(entry => entry.index === this.i);
+    return this.work[(position + 1) % this.work.length];
   }
   get next() {
     return this.nextWork.project;
@@ -291,10 +298,10 @@ class Study extends Page {
       this.schedule();
     });
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
-    this.route.data.subscribe((data) => {
-      this.i = data["index"];
-      this.activeRole = 0;
-      this.p = projects[this.i];
+    this.route.url.subscribe(parts=>this.slug.set(parts.length===2&&parts[0].path==="projects"||parts.length===1?parts.at(-1)!.path:""));
+    effect(()=>{
+      this.activeRole=0;
+      if(this.position<0){clearTimeout(this.timer);return}
       this.select(0);
       this.title.setTitle(
         this.p.name + " — " + this.p.sub.split("|")[0] + " | Osama Sameh",
@@ -402,6 +409,7 @@ export const providers = [
         component: Study,
         data: { index },
       })),
+      {path:"projects",children:[{path:"**",component:Study}]},
       { path: "**", redirectTo: "" },
     ],
     withInMemoryScrolling({

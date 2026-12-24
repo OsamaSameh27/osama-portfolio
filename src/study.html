@@ -1,7 +1,8 @@
+@if(position>=0){
 <article class="study">
   <div class="row breadcrumb">
     <a routerLink="/" fragment="work">{{tr('← All projects|كل المشاريع →')}}</a
-    ><span class="meta">{{tr('Case study|دراسة المشروع')}} · <bdi dir="ltr">0{{i+1}} / 0{{site.content().items.length}}</bdi></span>
+    ><span class="meta">{{tr('Case study|دراسة المشروع')}} · <bdi dir="ltr">0{{position+1}} / 0{{work.length}}</bdi></span>
   </div>
   <div class="study-layout">
   <div class="intro">
@@ -20,7 +21,7 @@
           >{{tr('View live|فتح الموقع')}} ↗</a
         >} @if(p.repo){<a
           class="btn"
-          (click)="metrics.track('project_code')" [href]="gh+'/'+p.repo"
+          (click)="metrics.track('project_code')" [href]="p.repo.startsWith('https://')?p.repo:gh+'/'+p.repo"
           target="_blank"
           rel="noopener"
           >GitHub ↗</a
@@ -87,7 +88,7 @@
   <div class="notes">
     <div>
       <span class="eyebrow"
-        >{{(p.slug==='herfa'||p.slug==='summariiq')?tr('Team project|مشروع جماعي'):tr('Solo
+        >{{site.content().items[i].team?tr('Team project|مشروع جماعي'):tr('Solo
         development|تنفيذ فردي')}}</span
       >
       <h3>{{tr('My role|دوري')}}</h3>
@@ -159,7 +160,7 @@
       </div>
     </section>
   }
-  <div class="notes decision">
+  @if(i<5){<div class="notes decision">
     <div>
       <span class="eyebrow">{{tr('Product decisions|قرارات التصميم')}}</span>
       <h3>
@@ -189,6 +190,7 @@
       </button>
     </div>
   </div>
+  }@else if(p.challenge){<div class="notes"><h3>{{tr('Challenge|التحدي')}}</h3><p>{{tr(p.challenge)}}</p></div>}
   @if(p.why;as reasons){
   <div class="notes">
     <div><span class="eyebrow">{{tr('Tech stack|التقنيات')}}</span>
@@ -202,7 +204,7 @@
       }
     </div>
   </div>
-  }
+  }@else if(p.stack.length){<div class="notes"><h3>{{tr('Tech stack|التقنيات')}}</h3><p>{{p.stack.join(' · ')}}</p></div>}
   </div>
   </div>
   <div class="row onward">
@@ -214,3 +216,5 @@
     >
   </div>
 </article>
+
+}@else{<section><a routerLink='/' fragment='work'>{{tr('All projects|كل المشاريع')}}</a><p>{{site.ready()?tr('Project unavailable|المشروع غير متاح'):'…'}}</p></section>}

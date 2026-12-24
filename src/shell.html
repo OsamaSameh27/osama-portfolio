@@ -1,6 +1,6 @@
 @if (!admin()) {
 <header class="site-head" [class.scrolled]="scrolled()" [class.expanded]="menu">
-  <a routerLink="/" fragment="home" class="logo" dir="ltr" aria-label="Osama Sameh" (click)="menu=false">OS<b>.</b></a>
+  <a routerLink="/" fragment="home" class="logo" dir="ltr" attr.aria-label="{{tr(site.content().profile.first)}} {{tr(site.content().profile.last)}}" (click)="menu=false">OS<b>.</b></a>
   <button id="lang" (click)="l.toggle();menu=false">
     <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 12h18"/></svg>
     {{tr('عربي|English')}}
@@ -18,7 +18,7 @@
 <main><router-outlet /></main>
 @if (!admin()) {
   <footer>
-    <span>© Osama Sameh</span><a target="_blank" [href]="gh">GitHub ↗</a
+    <span>© {{tr(site.content().profile.first)}} {{tr(site.content().profile.last)}}</span><a target="_blank" [href]="gh">GitHub ↗</a
     ><a target="_blank" [href]="li">LinkedIn ↗</a
     ><a routerLink="/" fragment="home">{{ tr(labels[0]) }} ↑</a>
 

@@ -1,215 +1,313 @@
 <div dir="ltr" class="studio" [style.--accent]="draft().accent">
   @if (!site.ready() || restoring()) {
-    <p>Loading studio…</p>
+  <p>Loading studio…</p>
   } @else if (!site.cloud && !site.local) {
-    <div class="gate">
-      <h2>Studio offline</h2>
-      <a routerLink="/">← Portfolio</a>
-    </div>
+  <div class="gate">
+    <h2>Studio offline</h2>
+    <a routerLink="/">← Portfolio</a>
+  </div>
   } @else if (localDemo && previewAnalytics() && !session()) {
-    <div class="demo-studio">
-      <button (click)="previewAnalytics.set(false)">← Studio sign in</button>
-      <app-insights />
-    </div>
+  <div class="demo-studio">
+    <button (click)="previewAnalytics.set(false)">← Studio sign in</button>
+    <app-insights />
+  </div>
   } @else if (!site.local && !session()) {
-    <div class="gate">
-      <a routerLink="/">← Portfolio</a>
-      <h2>Studio sign in<b>.</b></h2>
-      <button class="primary" type="button" [disabled]="busy() || !login()" (click)="enter()">
-        {{busy() ? 'Signing in…' : 'Continue with Google'}}
-      </button>
-      @if(localDemo){<button (click)="previewAnalytics.set(true)">Analytics preview · بيانات تجريبية</button>}
-      <p role="status">{{ notice() }}</p>
-    </div>
+  <div class="gate">
+    <a routerLink="/">← Portfolio</a>
+    <h2>Studio sign in<b>.</b></h2>
+    <button
+      class="primary"
+      type="button"
+      [disabled]="busy() || !login()"
+      (click)="enter()"
+    >
+      {{busy() ? 'Signing in…' : 'Continue with Google'}}
+    </button>
+    @if(localDemo){<button (click)="previewAnalytics.set(true)">
+      Analytics preview · بيانات تجريبية</button
+    >}
+    <p role="status">{{ notice() }}</p>
+  </div>
   } @else {
-    <aside>
-      <a class="brand" routerLink="/">OS<b>.</b> <small>STUDIO</small></a>
-      <div>
-        @for (name of names; track name) {
-          <button
-            [class.chosen]="panel() === $index"
-            (click)="panel.set($index)"
-          >
-            <small>0{{ $index + 1 }}</small
-            >{{ name }}
-          </button>
-        }
-      </div>
-      <a routerLink="/" target="_blank">Open portfolio ↗</a>
-      @if (session()) {
-        <button (click)="exit()">Sign out</button>
-      }
-    </aside>
-    <div class="workspace">
-      <div class="bar">
-        <span class="status">{{
-          site.local
-            ? "Local preview · this browser only"
-            : "Connected · Firestore"
-        }}</span>
-        <div>
-          @if(panel()!==4){<button (click)="reset()" [disabled]="busy()">Discard edits</button
-          ><button
-            class="primary"
-            [disabled]="busy() || site.failed()"
-            (click)="save()"
-          >
-            {{ busy() ? "Working…" : site.local ? "Save locally" : "Publish" }}
-          </button>}
-        </div>
-      </div>
-      <h1>{{ names[panel()] }}<b>.</b></h1>
-      @if (site.failed()) {
-        <p role="alert">
-          Could not load content. Saving is paused.
-          <button (click)="site.load()">Retry</button>
-        </p>
-      }
-      <p role="status">{{ notice() }}</p>
-      @if(panel()===4){<app-insights [readReport]="session()?.report" />}
-      @if (panel() === 0) {
-        <button class="stats-link" (click)="panel.set(4)">Analytics · إحصائيات الزيارات والمشاريع ↗</button>
-        <div class="summary">
-          <div>
-            <small>PORTFOLIO</small>
-            <h3>Osama Sameh</h3>
-            <p>Frontend Developer · Port Said</p>
-            <button (click)="panel.set(1)">Edit introduction →</button>
-          </div>
-          <img
-            [src]="draft().portrait || '/images/osama-portrait.webp'"
-            alt="Osama Sameh"
-          />
-        </div>
-        <h3>
-          Projects <small> / {{ projects.length }}</small>
-        </h3>
-        @for (p of projects; track p.slug) {
-          <button
-            class="projectRow"
-            (click)="selected.set($index); panel.set(2)"
-          >
-            <img
-              [src]="
-                draft().items[$index].cover ||
-                '/images/' + p.cover + (p.cover.endsWith('.png') ? '' : p.slug === 'herfa' ? '.webp' : '.jpg')
-              "
-              alt=""
-            /><strong>{{ p.name }}</strong
-            ><span>{{ draft().items[$index].sub.split("|")[0] }}</span
-            ><span>Edit ↗</span>
-          </button>
-        }
-      } @else if (panel() === 3) {
-        <div class="edit">
-          <div>
-            <label
-              >Accent
-              <input
-                type="color"
-                #color
-                [value]="draft().accent"
-                (input)="patch({ accent: color.value })"
-            /></label>
-            <label
-              >Corner radius · {{ draft().radius }} px<input
-                type="range"
-                min="0"
-                max="34"
-                #radius
-                [value]="draft().radius"
-                (input)="patch({ radius: radius.valueAsNumber })" /></label
-            ><button (click)="patch({ accent: '#ff741d', radius: 18 })">
-              Restore original style
-            </button>
-          </div>
-          <div class="preview" [style.border-radius.px]="draft().radius">
-            <small>LIVE PREVIEW</small>
-            <h2>Osama Sameh<span>.</span></h2>
-            <p>{{ draft().intro.split("|")[0] }}</p>
-            <span class="primary" [style.border-radius.px]="draft().radius"
-              >Explore my work ↓</span
-            >
-          </div>
-        </div>
-      } @else if (panel()!==4) {
-        @let profile = panel() === 1;
-        @let item = draft().items[selected()];
-        @let p = projects[selected()];
-        @if (!profile) {
-          <div class="tabs">
-            @for (pr of projects; track pr.slug) {
-              <button
-                [class.chosen]="$index === selected()"
-                (click)="selected.set($index)"
-              >
-                {{ pr.name }}
-              </button>
-            }
-          </div>
-        }
-        <div class="edit">
-          <div>
-            @for (
-              field of profile
-                ? [["intro", "Introduction", draft().intro]]
-                : [
-                    ["sub", "Subtitle", item.sub],
-                    ["lead", "Overview", item.lead],
-                    ["role", "My role", item.role],
-                  ];
-              track field[0]
-            ) {
-              @for (lang of ["English", "العربية"]; track lang) {
-                <label
-                  >{{ field[1] }} · {{ lang
-                  }}<textarea
-                    #box
-                    [dir]="$index ? 'rtl' : 'ltr'"
-                    [value]="field[2].split('|')[$index]"
-                    (input)="edit(field[0], $index, box.value)"
-                    maxlength="1600"
-                    rows="4"
-                  ></textarea>
-                </label>
-              }
-            }
-          </div>
-          <div>
-            <img
-              class="media"
-              [src]="
-                profile
-                  ? draft().portrait || '/images/osama-portrait.webp'
-                  : item.cover ||
-                    '/images/' +
-                      p.cover +
-                      (p.cover.endsWith('.png') ? '' : p.slug === 'herfa' ? '.webp' : '.jpg')
-              "
-              alt="Current image"
-            />
-            @if (site.local || cloudName) {
-              <label
-                >{{ profile ? "Portrait" : "Project cover" }} · 2 MB max<input
-                  #file
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  [disabled]="busy()"
-                  (change)="upload(file)"
-              /></label>
-            } @else {
-              <p>Cloudinary not configured</p>
-            }
-            <button
-              (click)="
-                profile ? patch({ portrait: '' }) : project({ cover: '' })
-              "
-            >
-              Use original image
-            </button>
-          </div>
-        </div>
+  <aside>
+    <a class="brand" routerLink="/">OS<b>.</b> <small>STUDIO</small></a>
+    <div>
+      @for (name of names; track name) {
+      <button [class.chosen]="panel() === $index" (click)="panel.set($index)">
+        <small>0{{ $index + 1 }}</small>{{ name }}
+      </button>
       }
     </div>
+    <a routerLink="/" target="_blank">Open portfolio ↗</a>
+    @if (session()) {
+    <button (click)="exit()">Sign out</button>
+    }
+  </aside>
+  <div class="workspace">
+    <div class="bar">
+      <span class="status"
+        >{{dirty?"Unsaved changes · ":""}}{{ site.local ? "Local preview · this
+        browser only" : "Connected · Firestore" }}</span
+      >
+      <div>
+        @if(panel()!==4){<button (click)="reset()" [disabled]="busy()">
+          Discard edits</button
+        ><button
+          class="primary"
+          [disabled]="busy() || site.failed()"
+          (click)="save()"
+        >
+          {{ busy() ? "Working…" : site.local ? "Save locally" : "Publish" }}</button
+        >}
+      </div>
+    </div>
+    <h1>{{ names[panel()] }}<b>.</b></h1>
+    @if (site.failed()) {
+    <p role="alert">
+      Could not load content. Saving is paused.
+      <button (click)="site.load()">Retry</button>
+    </p>
+    } @if(notice()){
+    <p class="feedback" role="status">{{notice()}}</p>
+    } @if(panel()===4){<app-insights [readReport]="session()?.report" />} @let
+    d=draft();
+    <fieldset [disabled]="busy()">
+      @if(panel()===0||panel()===2){ @if(panel()===0){
+      <div class="summary">
+        <div>
+          <small>PORTFOLIO</small>
+          <h3>
+            {{d.profile.first.split('|')[0]}} {{d.profile.last.split('|')[0]}}
+          </h3>
+          <p>{{d.profile.title.split('|')[0]}}</p>
+          <button (click)="panel.set(1)">Edit profile →</button>
+        </div>
+        <img [src]="d.portrait||'/images/osama-portrait.webp'" alt="" />
+      </div>
+      <div class="tabs">
+        <button class="chosen" (click)="panel.set(3)">
+          Experience & services →</button
+        ><button class="chosen" (click)="panel.set(4)">
+          Visitor analytics →
+        </button>
+      </div>
+      }
+      <div class="tabs">
+        <button class="primary" (click)="add()">＋ Add project</button>
+        <small
+          >{{d.items.length}} projects · {{d.services.length}} services</small
+        >
+      </div>
+      @if(panel()===0){ @for(row of ordered;track row.slug){
+      <button class="projectRow" (click)="open(row)">
+        @if(cover(row)){<img [src]="cover(row)" alt="" />}<strong
+          >{{row.name||'Untitled'}}</strong
+        ><span>{{row.hidden?'Hidden':row.sub.split('|')[0]}}</span
+        ><span>Edit →</span>
+      </button>
+      } }@else{ @let p=d.items[selected()];
+      <div class="tabs">
+        @for(row of ordered;track row.slug){<button
+          [class.chosen]="row===p"
+          (click)="open(row)"
+        >
+          {{row.name||'Untitled'}} {{row.hidden?'· hidden':''}}</button
+        >}
+      </div>
+      @let pos=d.order.indexOf(p.slug);
+      <div class="tabs">
+        <small>Position {{pos+1}}</small>
+        <button [disabled]="!pos" (click)="move(d.order,pos,-1)">
+          ↑ Earlier
+        </button>
+        <button
+          [disabled]="pos===d.order.length-1"
+          (click)="move(d.order,pos,1)"
+        >
+          ↓ Later
+        </button>
+        <button (click)="p.hidden=!p.hidden">
+          {{p.hidden?'Show on site':'Hide from site'}}
+        </button>
+        <button class="chosen" (click)="p.team=!p.team">
+          {{p.team?'Team project':'Solo project'}} ⇄
+        </button>
+      </div>
+      <div class="preview">
+        @if(cover(p)){<img
+          class="media"
+          [src]="cover(p)"
+          alt="Cover preview"
+        />}
+        <h3>{{p.name||'Untitled project'}}</h3>
+        {{p.sub.split('|')[0]}}
+        <p dir="rtl">{{p.sub.split('|')[1]}}</p>
+      </div>
+      <h3>Project details</h3>
+      <studio-field label="Name" [paired]="false" [(value)]="p.name" />
+      <label
+        >Project URL · /projects/{{p.slug}}<input
+          #slug
+          [disabled]="selected()<projects.length"
+          [value]="p.slug"
+          (change)="rename(p,slug.value);slug.value=p.slug"
+      /></label>
+      @for(key of fields;track key){<studio-field
+        [label]="labels[key]"
+        [rows]="key==='sub'?2:4"
+        [(value)]="p[key]"
+      />}
+      <studio-field
+        label="Technologies · comma separated"
+        [paired]="false"
+        [value]="p.stack.join(',')"
+        (valueChange)="p.stack=list($event)"
+      />
+      <studio-field
+        label="Live URL · optional HTTPS"
+        [paired]="false"
+        [(value)]="p.url"
+      />
+      <studio-field
+        label="Repository · optional HTTPS or GitHub repository name"
+        [paired]="false"
+        [(value)]="p.repo"
+      />
+      <h3>Images · JPEG, PNG or WebP up to 2 MB</h3>
+      <label
+        >Cover override · new projects use the first slide by default<input
+          type="file"
+          #coverFile
+          accept="image/png,image/jpeg,image/webp"
+          (change)="upload(coverFile)"
+      /></label>
+      @if(p.cover){<button (click)="p.cover=''">Reset cover</button>}
+      <label
+        >Add gallery slide · at least one required<input
+          type="file"
+          #slideFile
+          accept="image/png,image/jpeg,image/webp"
+          (change)="upload(slideFile,true)"
+      /></label>
+      @for(shot of p.shots;track shot;let j=$index){
+      <details [open]="!original(shot[0])">
+        <summary>
+          <img [src]="src(shot[0])" alt="" />{{j+1}} ·
+          {{shot[1].split('|')[0]||'New slide'}}
+        </summary>
+        <studio-field label="Caption" [(value)]="shot[1]" /><studio-field
+          label="Description"
+          [rows]="2"
+          [(value)]="shot[2]"
+        />
+        <button [disabled]="$first" (click)="move(p.shots,j,-1)">
+          ↑ Earlier</button
+        ><button [disabled]="$last" (click)="move(p.shots,j,1)">↓ Later</button>
+        @if(!original(shot[0])){<button (click)="p.shots.splice(j,1)">
+          Remove slide</button
+        >}
+      </details>
+      } @if(selected()>=projects.length){<button
+        class="danger"
+        (click)="remove(p)"
+      >
+        Remove project</button
+      >} } } @if(panel()===1){
+      <label
+        >Portrait<input
+          type="file"
+          #photo
+          accept="image/png,image/jpeg,image/webp"
+          (change)="upload(photo)"
+      /></label>
+      @if(d.portrait){<img class="media" [src]="d.portrait" alt="" /><button
+        (click)="d.portrait=''"
+      >
+        Reset portrait</button
+      >}
+      <studio-field label="Introduction" [rows]="3" [(value)]="d.intro" />
+      @for(key of profileKeys;track key){<studio-field
+        [label]="key"
+        [rows]="$index>4?4:1"
+        [(value)]="d.profile[key]"
+      />}
+      <studio-field
+        label="Skills · comma separated"
+        [paired]="false"
+        [value]="d.skills.join(',')"
+        (valueChange)="d.skills=list($event)"
+      />
+      <studio-field label="LinkedIn" [paired]="false" [(value)]="d.links.li" />
+      <studio-field label="GitHub" [paired]="false" [(value)]="d.links.gh" />
+      <studio-field label="Email" [paired]="false" [(value)]="d.links.mail" />
+      <details>
+        <summary>Site style</summary>
+        <label
+          >Accent<input
+            type="color"
+            #color
+            [value]="d.accent"
+            (input)="d.accent=color.value" /></label
+        ><label
+          >Corner radius · {{d.radius}} px<input
+            type="range"
+            #radius
+            min="0"
+            max="34"
+            [value]="d.radius"
+            (input)="d.radius=radius.valueAsNumber"
+        /></label>
+      </details>
+      } @if(panel()===3){
+      <h3>Experience, education & résumé</h3>
+      @for(job of d.jobs;track job;let j=$index){
+      <details>
+        <summary>{{job[1].split('|')[0]}}</summary>
+        @for(label of ['Dates','Title','Organization','Résumé
+        description'];track label;let k=$index){
+        <studio-field [label]="label" [rows]="k===3?3:1" [(value)]="job[k]" />}
+        @if(d.career[j];as e){
+        <studio-field
+          label="Homepage summary"
+          [rows]="3"
+          [(value)]="e.summary"
+        />
+        @for(point of e.highlights;track $index){<studio-field
+          label="Highlight"
+          [rows]="3"
+          [(value)]="e.highlights[$index]"
+        />}
+        <studio-field
+          label="Tools · comma separated"
+          [paired]="false"
+          [value]="e.tools.join(',')"
+          (valueChange)="e.tools=list($event)"
+        />
+        <small>Related projects</small>
+        <div class="tabs">
+          @for(item of ordered;track item.slug){@let
+          n=e.related.indexOf(item.slug);<button
+            [class.chosen]="n>=0"
+            (click)="n>=0?e.related.splice(n,1):e.related.push(item.slug)"
+          >
+            {{item.name}}</button
+          >}
+        </div>
+        }
+      </details>
+      }
+      <h3>Services</h3>
+      @for(s of d.services;track s){
+      <details>
+        <summary>{{s[0].split('|')[0]}}</summary>
+        <studio-field label="Service" [(value)]="s[0]" /><studio-field
+          label="Description"
+          [rows]="4"
+          [(value)]="s[1]"
+        />
+      </details>
+      } }
+    </fieldset>
+  </div>
   }
 </div>

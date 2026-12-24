@@ -43,7 +43,7 @@ test("upload route checks configuration, account, image type and delivery URL", 
   };
   const send = () => upload(req, res);
   delete process.env.FIREBASE_ADMIN_UID;
-  assert.equal(await send(), 503);
+  assert.equal(await send(), 401);
   Object.assign(process.env, env);
   assert.equal(await send(), 401);
   req.headers.authorization = "Bearer mock";
@@ -69,4 +69,36 @@ test("upload route checks configuration, account, image type and delivery URL", 
   assert.equal(await send(), 200);
   assert.equal(res.data.url, url);
   assert.equal(uploads, 1);
+});
+
+import studio from "../api/studio.mjs";
+test("studio checks Firebase identity before opening the editor", async (t) => {
+  const req = { method: "POST", headers: {} },
+    res = {
+      setHeader() {},
+      status(n) {
+        this.code = n;
+        return this;
+      },
+      json() {
+        return this.code;
+      },
+    };
+  const old = { ...process.env };
+  t.after(() => {
+    process.env = old;
+  });
+  process.env.FIREBASE_API_KEY = "mock";
+  process.env.FIREBASE_ADMIN_UID = "owner";
+  assert.equal(await studio(req, res), 401);
+  req.headers.authorization = "Bearer mock";
+  let user = { localId: "other" };
+  t.mock.method(globalThis, "fetch", async () =>
+    Response.json({ users: [user] }),
+  );
+  assert.equal(await studio(req, res), 403);
+  user = { localId: "owner", disabled: true };
+  assert.equal(await studio(req, res), 403);
+  user = { localId: "owner" };
+  assert.equal(await studio(req, res), 200);
 });

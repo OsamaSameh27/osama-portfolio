@@ -29,6 +29,19 @@ export async function prepareLogin() {
           .user;
     if (!user) return null;
     try {
+      const access = await fetch("/api/studio", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + (await user.getIdToken()),
+        },
+        body: "{}",
+      });
+      if (!access.ok || (await access.json()).authorized !== true)
+        throw Object.assign(Error("Studio access denied"), {
+          code:
+            access.status === 403 ? "studio/not-admin" : "studio/unavailable",
+        });
       if (!(await getDoc(doc(db, "admins", user.uid))).exists())
         throw Object.assign(Error("No access"), { code: "studio/not-admin" });
     } catch (e) {

@@ -166,7 +166,7 @@
                 [disabled]="busy()"
                 (click)="drill(p.slug)"
               >
-                <img [src]="'/images/'+p.cover" alt="" />{{p.label}}
+                <img [src]="p.cover.includes(':')?p.cover:'/images/'+p.cover+(p.cover.endsWith('.png')?'':p.slug==='herfa'?'.webp':'.jpg')" alt="" />{{p.label}}
               </button>
             </td>
             <td>{{num(p.visitors)}}</td>

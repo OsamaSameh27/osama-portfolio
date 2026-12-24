@@ -23,13 +23,13 @@ test("studio restores only a verified tab account and respects explicit sign-out
    browserSessionPersistence:persistence,
    initializeAuth:(_,options)=>{assert.equal(options.persistence,persistence);return auth},
    GoogleAuthProvider:class{setCustomParameters(){}},
-   signInWithPopup:async()=>{popups++;auth.currentUser={uid:"example"};return {user:auth.currentUser}},
+   signInWithPopup:async()=>{popups++;auth.currentUser={uid:"example",getIdToken:async()=>"mock-token"};return {user:auth.currentUser}},
    signOut:async()=>{auth.currentUser=null}
  }
  };
  const load=async()=>{
    const exports={};
-   runInNewContext(js,{exports,require:id=>mocks[id]});
+   runInNewContext(js,{exports,fetch:async(url,opts)=>{assert.equal(url,"/api/studio");assert.equal(opts.headers.Authorization,"Bearer mock-token");return {ok:true,json:async()=>({authorized:true})}},require:id=>mocks[id]});
    return exports.prepareLogin();
  };
  const login=await load();

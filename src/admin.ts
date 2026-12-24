@@ -1,3 +1,4 @@
+import { Field } from "./editor";
 import { Insights } from "./insights";
 import {
   Component,
@@ -6,10 +7,11 @@ import {
   effect,
   afterNextRender,
   DestroyRef,
+  HostListener,
 } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { Meta, Title } from "@angular/platform-browser";
-import { Portfolio, defaults, check } from "./content";
+import { Portfolio, defaults, check, encode, Item, toProject } from "./content";
 import { projects } from "./data";
 import { settings } from "./runtime-config";
 type Login = Awaited<ReturnType<typeof import("./cloud").prepareLogin>>;
@@ -29,7 +31,7 @@ const messages: Record<string, string> = {
 };
 @Component({
   selector: "app-admin",
-  imports: [RouterLink, Insights],
+  imports: [RouterLink, Insights, Field],
   templateUrl: "./admin.html",
   styleUrl: "./admin.css",
 })
@@ -44,10 +46,12 @@ export class Admin {
   notice = signal("");
   panel = signal(0);
   previewAnalytics = signal(false);
-  localDemo = typeof window !== "undefined" && ["127.0.0.1","localhost","[::1]"].includes(location.hostname);
+  localDemo =
+    typeof window !== "undefined" &&
+    ["127.0.0.1", "localhost", "[::1]"].includes(location.hostname);
   selected = signal(0);
   draft = signal(structuredClone(defaults));
-  names = ["Overview", "Profile", "Projects", "Appearance", "Analytics"];
+  names = ["Overview", "Profile", "Projects", "Sections", "Analytics"];
   projects = projects;
   cloudName = settings.cloud;
   constructor() {
@@ -93,13 +97,23 @@ export class Admin {
       this.busy.set(false);
     }
   }
+  @HostListener("window:beforeunload", ["$event"])
+  warn(event: BeforeUnloadEvent) {
+    if (this.dirty) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+  }
   async exit() {
+    if (this.dirty && !confirm("Discard your unpublished edits and sign out?"))
+      return;
     await this.session()?.logout();
     this.session.set(null);
     this.panel.set(0);
     this.reset();
   }
   reset() {
+    this.selected.set(0);
     this.draft.set(structuredClone(this.site.content()));
     this.notice.set("");
   }
@@ -114,18 +128,110 @@ export class Admin {
       ),
     });
   }
-  edit(key: string, lang: number, text: string) {
-    const field = key as "lead" | "role" | "sub";
-    const value =
-      key === "intro"
-        ? this.draft().intro
-        : this.draft().items[this.selected()][field];
-    const parts = value.split("|");
-    parts[lang] = text.replaceAll("|", "");
-    if (key === "intro") this.patch({ intro: parts.join("|") });
-    else this.project({ [key]: parts.join("|") });
+  profileKeys = Object.keys(
+    defaults.profile,
+  ) as (keyof typeof defaults.profile)[];
+  fields = ["sub", "lead", "role", "challenge"] as const;
+  labels = {
+    sub: "Short description",
+    lead: "Overview",
+    role: "My contribution",
+    challenge: "Challenge & solution (optional)",
+  };
+  list(text: string) {
+    return text ? text.split(/[,،]/) : [];
   }
-  async upload(input: HTMLInputElement) {
+  get dirty() {
+    return JSON.stringify(this.draft()) !== JSON.stringify(this.site.content());
+  }
+  get ordered() {
+    return this.draft().order.map((slug) =>
+      this.draft().items.find((v) => v.slug === slug)!,
+    );
+  }
+  src(key: string) {
+    if (!key || key.includes(":")) return key;
+    return (
+      "/images/" +
+      key +
+      (key.endsWith(".png")
+        ? ""
+        : ["dashboard", "herfa", "herfaHome", "osama"].includes(key)
+          ? ".webp"
+          : ".jpg")
+    );
+  }
+  cover(p: Item) {
+    return this.src(toProject(p).cover);
+  }
+  open(p: Item) {
+    this.selected.set(this.draft().items.indexOf(p));
+    this.panel.set(2);
+    this.notice.set("");
+    window.scrollTo(0, 0);
+  }
+  add() {
+    let n = 1;
+    while (this.draft().order.includes("project-" + n)) n++;
+    const p: Item = {
+      slug: "project-" + n,
+      name: "",
+      sub: "",
+      lead: "",
+      role: "",
+      url: "",
+      repo: "",
+      cover: "",
+      stack: [],
+      team: false,
+      hidden: false,
+      challenge: "",
+      shots: [],
+    };
+    this.draft().items.push(p);
+    this.draft().order.unshift(p.slug);
+    this.open(p);
+  }
+  rename(p: Item, text: string) {
+    const slug = text.trim().toLowerCase();
+    if (
+      !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) ||
+      slug.length > 80 ||
+      this.draft().items.some((x) => x !== p && x.slug === slug)
+    ) {
+      this.notice.set(
+        "Use a unique URL with lowercase letters, digits and hyphens.",
+      );
+      return;
+    }
+    const change = (v: string) => (v === p.slug ? slug : v);
+    this.draft().order = this.draft().order.map(change);
+    for (const e of this.draft().career) e.related = e.related.map(change);
+    p.slug = slug;
+    this.notice.set("");
+  }
+  remove(p: Item) {
+    if (
+      this.selected() < projects.length ||
+      !confirm("Remove this project from the draft?")
+    )
+      return;
+    const d = this.draft();
+    d.items.splice(this.selected(), 1);
+    d.order = d.order.filter((s) => s !== p.slug);
+    for (const e of d.career) e.related = e.related.filter((s) => s !== p.slug);
+    this.selected.set(0);
+    this.panel.set(0);
+  }
+  move<T>(rows: T[], i: number, delta: number) {
+    const j = i + delta;
+    if (j < 0 || j >= rows.length) return;
+    [rows[i], rows[j]] = [rows[j], rows[i]];
+  }
+  original(key: string) {
+    return projects[this.selected()]?.shots.some((s) => s[0] === key);
+  }
+  async upload(input: HTMLInputElement, slide = false) {
     const file = input.files?.[0];
     input.value = "";
     if (!file) return;
@@ -154,7 +260,17 @@ export class Admin {
       else
         this.patch({
           items: this.draft().items.map((v, i) =>
-            i === index ? { ...v, cover: url } : v,
+            i === index
+              ? slide
+                ? {
+                    ...v,
+                    shots: [
+                      ...v.shots,
+                      [url, "", ""] as [string, string, string],
+                    ],
+                  }
+                : { ...v, cover: url }
+              : v,
           ),
         });
       this.notice.set(
@@ -186,14 +302,28 @@ export class Admin {
   async save() {
     this.busy.set(true);
     try {
-      const c = check(this.draft(), this.site.local);
+      const copy = structuredClone(this.draft());
+      const clean = (a: string[]) => [
+        ...new Set(a.map((t) => t.trim()).filter(Boolean)),
+      ];
+      copy.skills = clean(copy.skills);
+      for (const e of copy.career) e.tools = clean(e.tools);
+      for (const p of copy.items) p.stack = clean(p.stack);
+      let c;
+      try {
+        c = check(copy, this.site.local);
+      } catch (e) {
+        this.notice.set((e as Error).message);
+        return;
+      }
       if (this.site.local) this.site.saveLocal(c);
       else {
         const user = this.session();
         if (!user || this.site.failed()) throw Error();
-        await user.save(JSON.stringify(c));
+        await user.save(encode(c));
         this.site.apply(c);
       }
+      this.draft.set(structuredClone(c));
       this.notice.set(
         this.site.local
           ? "Saved in this browser only."

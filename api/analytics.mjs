@@ -3,12 +3,13 @@ import { JWT } from "google-auth-library";
 import { dates } from "../lib/report-fields.mjs";
 import { loadReport } from "../lib/reporting.mjs";
 
-const projects = ["etqan", "dawrak", "summariiq", "time-lens", "herfa"];
+const builtIn = ["etqan", "dawrak", "summariiq", "time-lens", "herfa"];
 let client;
 async function serviceToken(env) {
   if (!client) {
     const key = JSON.parse(
       env.GA4_SERVICE_ACCOUNT_JSON ||
+        (env.GA4_SERVICE_ACCOUNT_BASE64 && Buffer.from(env.GA4_SERVICE_ACCOUNT_BASE64,"base64").toString("utf8")) ||
         (await readFile(env.GA4_SERVICE_ACCOUNT_FILE, "utf8")),
     );
     if (
@@ -42,7 +43,13 @@ export function createHandler(getToken = serviceToken, env = process.env) {
     if (req.method !== "POST") return fail(405, "method");
     const idToken = req.headers.authorization?.match(/^Bearer (\S+)$/)?.[1];
     if (!idToken) return fail(401, "login");
-    const { start, end, slug } = req.body ?? {};
+    const { start, end, slug, slugs = [] } = req.body ?? {};
+    const projects =
+      Array.isArray(slugs) &&
+      slugs.length <= 100 &&
+      slugs.every((v) => typeof v === "string" && /^[a-z0-9-]{1,80}$/.test(v))
+        ? [...new Set([...builtIn, ...slugs])]
+        : builtIn;
     if (
       !validDate(start) ||
       !validDate(end) ||

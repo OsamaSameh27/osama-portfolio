@@ -1,7 +1,7 @@
 <section id="home" class="hero" aria-labelledby="name">
   <div class="intro-copy">
-    <span class="eyebrow">{{ tr('Frontend Developer|مطوّر واجهات أمامية') }}</span>
-    <h1 id="name">{{tr('Osama|أسامة')}} <span>{{tr('Sameh|سامح')}}<b>.</b></span></h1>
+    <span class="eyebrow">{{ tr(site.content().profile.title) }}</span>
+    <h1 id="name">{{tr(site.content().profile.first)}} <span>{{tr(site.content().profile.last)}}<b>.</b></span></h1>
     <p>{{tr(site.content().intro)}}</p>
     <div class="links">
       <a class="btn main" routerLink="/" fragment="work">
@@ -27,7 +27,7 @@
     </div>
   </div>
   <figure class="portrait-stage">
-    <img class="portrait" [alt]="tr('Osama Sameh|أسامة سامح')" fetchpriority="high" width="1122" height="1402" [src]="site.content().portrait || '/images/osama-portrait.webp'"/>
+    <img class="portrait" [alt]="tr(site.content().profile.first)+' '+tr(site.content().profile.last)" fetchpriority="high" width="1122" height="1402" [src]="site.content().portrait || '/images/osama-portrait.webp'"/>
   </figure>
 </section>
 <section id="work" aria-labelledby="work-title">
@@ -40,10 +40,10 @@
       @let p = entry.project;
       @let item = site.content().items[entry.index];
       <a class="case" [routerLink]="['/projects',p.slug]"
-        [attr.data-current]="activeWork()===$index"
+        [attr.data-current]="activeWork()%work.length===$index"
         (mouseenter)="activeWork.set($index)" (focus)="activeWork.set($index)">
         <div class="work-label">
-          <span class="work-no" dir="ltr">0{{$index+1}}</span>
+          <span class="work-no" dir="ltr">{{($index+1).toString().padStart(2,"0")}}</span>
           <h3 dir="ltr">{{p.name}}</h3>
           <span class="work-arrow" aria-hidden="true">{{l.arabic()?'↖':'↗'}}</span>
         </div>
@@ -61,17 +61,17 @@
 </section>
 <section id="about" class="about-section" aria-labelledby="about-title">
   <div class="about-heading">
-    <span class="eyebrow">{{tr('Experience behind every interface|خبرة وراء كل واجهة')}}</span>
+    <span class="eyebrow">{{tr(site.content().profile.aboutLabel)}}</span>
     <h2 id="about-title">{{tr('About me|نبذة عنّي')}}<b>.</b></h2>
   </div>
   <div class="about-layout">
   <div class="about-copy" [attr.dir]="l.arabic()?'rtl':'ltr'">
-  <span class="about-location"><span aria-hidden="true">●</span>{{tr('Based in Port Said, Egypt|من بورسعيد، مصر')}}</span>
+  <span class="about-location"><span aria-hidden="true">●</span>{{tr(site.content().profile.location)}}</span>
   <p>
-    {{tr('I’m Osama Sameh, a frontend developer building responsive Arabic and English web apps with Angular and TypeScript.|أنا أسامة سامح، مطوّر واجهات أمامية أبني تطبيقات ويب متجاوبة بالعربية والإنجليزية باستخدام Angular وTypeScript.')}}
+    {{tr(site.content().profile.bio)}}
   </p>
   <p>
-    {{tr('I’ve built and deployed course enrollment platforms, booking systems and role-based dashboards. I integrate APIs and Firebase for authentication and real-time updates.|طوّرت منصات تعليمية وأنظمة حجز ولوحات تحكّم حسب الصلاحيات، وربطتها بخدمات API وFirebase لتسجيل الدخول والتحديثات اللحظية، وتولّيت نشرها.')}}
+    {{tr(site.content().profile.background)}}
   </p>
   <div class="links">
     <a class="btn main" target="_blank" [href]="li">LinkedIn ↗</a
@@ -86,7 +86,7 @@
   <div class="about-toolkit">
     <span class="about-toolkit-label">{{tr('Technologies I work with|التقنيات التي أستخدمها')}}</span>
     <div class="skills">
-      @for(skill of ['Angular','TypeScript','RxJS','Signals','Firebase','REST APIs','Sass','Git'];track skill){<span>{{skill}}</span>}
+      @for(skill of site.content().skills;track $index){<span>{{skill}}</span>}
     </div>
   </div>
 </section>
@@ -94,11 +94,11 @@
   <div class="experience-heading">
     <span class="eyebrow">{{tr('From learning to delivery|من التعلّم إلى التنفيذ')}}</span>
     <h2 id="experience-title">{{tr('Experience|الخبرة')}}<b>.</b></h2>
-    <p>{{tr('Independent projects and freelance work, from interface development to deployment.|مشاريع مستقلة وأعمال حرة، من تطوير الواجهات حتى النشر.')}}</p>
+    <p>{{tr(site.content().profile.career)}}</p>
   </div>
   <div class="experience-content">
     <div class="career-timeline">
-      @for(entry of experience;track entry.job[1]){
+      @for(entry of experience;track $index){
       <article class="career-entry">
         <span class="career-date">{{tr(entry.job[0])}}</span>
         <div class="career-detail">
@@ -124,7 +124,7 @@
     </div>
     <div class="education-block">
       <h3>{{tr('Education & training|التعليم والتدريب')}}</h3>
-      @for(entry of education;track entry[1]){
+      @for(entry of education;track $index){
         <article class="education-entry">
           <span class="education-date">{{tr(entry[0])}}</span>
           <div>
@@ -140,7 +140,7 @@
 <section id="services">
   <h2>{{tr('Services|الخدمات')}}<b>.</b></h2>
   <div class="service-list" [style.--count]="services.length">
-    @for(s of services;track s[1];let i=$index){
+    @for(s of services;track $index;let i=$index){
     @let active = selectedService()===i;
     <div class="service-choice">
       <button [id]="'service-'+i" [attr.aria-expanded]="active"
@@ -166,9 +166,7 @@
   <span class="eyebrow">{{tr('Get in touch|تواصل معي')}}</span>
   <h2 id="contact-title">{{tr('Let’s work|لنعمل')}}<br />{{tr('together|معًا')}}<b>.</b></h2>
   <p>
-    {{tr('Have a project in mind or a frontend role on your team? Tell me what
-    you’re building.|عندك مشروع أو فرصة عمل في فريقك؟ احكي لي عن المنتج اللي
-    بتطوّره.')}}
+    {{tr(site.content().profile.contact)}}
   </p>
   <a dir="ltr" class="contact-email" [href]="'mailto:'+mail"
     >{{mail}} ↗</a
@@ -192,12 +190,11 @@
   </div>
   <div id="detail">
     @if(mode===-1){
-    <h2>{{tr('Osama Sameh|أسامة سامح')}}<b>.</b></h2>
+    <h2>{{tr(site.content().profile.first)+' '+tr(site.content().profile.last)}}<b>.</b></h2>
     <h3>
-      {{tr('Frontend Developer · Port Said, Egypt|مطوّر واجهات أمامية · بورسعيد،
-      مصر')}}
+      {{tr(site.content().profile.title)+' · '+tr(site.content().profile.location)}}
     </h3>
-    @for(j of jobs;track j[1]){
+    @for(j of jobs;track $index){
     <p><strong>{{tr(j[1])}}</strong> · {{tr(j[0])}}<br />{{tr(j[2])}}</p>
     }
     <div class="links">

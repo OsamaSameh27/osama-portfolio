@@ -1,5 +1,5 @@
-﻿import { Component, Input, signal, computed } from "@angular/core";
-import { projects } from "./data";
+﻿import { Component, inject, Input, signal, computed } from "@angular/core";
+import { Portfolio,toProject } from "./content";
 
 import {
   type Filter,
@@ -41,7 +41,8 @@ export class Insights {
   ngOnInit() {
     if (this.readReport) void this.refresh();
   }
-  projects = projects;
+  site=inject(Portfolio);
+  get projects(){return this.site.content().items.map(toProject)}
   today = day();
   filter: Filter = { start: day(-29), end: this.today, slug: "" };
   busy = signal(false);
@@ -108,7 +109,7 @@ export class Insights {
   async refresh() {
     if (!this.readReport || this.busy() || !this.valid()) return;
     this.busy.set(true);
-    const filter = { ...this.filter };
+    const filter = { ...this.filter, slugs:this.projects.map(p=>p.slug) };
     try {
       const { report, property } = await this.readReport(filter);
       this.set(report, filter, property);
@@ -149,6 +150,7 @@ export class Insights {
     if (!this.valid()) return;
     const filter = { ...this.filter };
     const datesInRange = dates(filter.start, filter.end);
+    const projects=this.projects;
     function timeline(slug: string) {
       const weight =
         [5, 4, 2, 1, 3][projects.findIndex((p) => p.slug === slug)] ?? 1;
