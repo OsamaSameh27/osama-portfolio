@@ -1591,18 +1591,6 @@ section {
 header {
   border-radius: min(var(--corner, 18px), 14px);
 }
-.analytics-choice {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 18px;
-  width: 100%;
-  padding-block: 14px;
-}
-.analytics-choice span {
-  margin-inline-end: auto;
-}
-
 /* The NotoArabic face is scoped to Arabic glyphs in landing.css. */
 html:lang(ar) body,
 html:lang(ar) :is(.site-head, #home.hero, .service-choice button, .tag),

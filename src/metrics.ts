@@ -1,7 +1,6 @@
 import { Injectable, signal, inject, afterNextRender } from "@angular/core";
 import { NavigationEnd, Router } from "@angular/router";
 import { settings } from "./runtime-config";
-const preference = "osama.analytics.v1";
 type EventName =
   | "page_view"
   | "resume_view"
@@ -23,7 +22,7 @@ async function connect() {
 export class Metrics {
   private router = inject(Router);
   visible = signal(false);
-  choice = signal<string | null>(null);
+  choice = signal<string | null>("yes");
   private connection?: ReturnType<typeof connect>;
   private page = "";
   constructor() {
@@ -35,9 +34,6 @@ export class Metrics {
         ["127.0.0.1", "localhost", "[::1]"].includes(location.hostname)
       )
         return;
-      try {
-        this.choice.set(localStorage.getItem(preference));
-      } catch {}
       this.visit(this.router.url);
       this.router.events.subscribe((event) => {
         if (event instanceof NavigationEnd) this.visit(event.urlAfterRedirects);
@@ -50,19 +46,6 @@ export class Metrics {
     this.page = path;
     this.visible.set(path === "/" || path.startsWith("/projects/"));
     if (this.visible()) this.track("page_view");
-  }
-  choose(allow: boolean) {
-    this.choice.set(allow ? "yes" : "no");
-    try {
-      localStorage.setItem(preference, this.choice()!);
-    } catch {}
-    if (allow) this.track("page_view");
-    else if (this.connection)
-      void this.connection
-        .then((client) =>
-          client?.sdk.setAnalyticsCollectionEnabled(client.analytics, false),
-        )
-        .catch(() => {});
   }
   track(event: EventName) {
     if (!this.visible() || this.choice() !== "yes") return;
