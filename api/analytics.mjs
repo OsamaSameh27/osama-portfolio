@@ -9,7 +9,8 @@ async function serviceToken(env) {
   if (!client) {
     const key = JSON.parse(
       env.GA4_SERVICE_ACCOUNT_JSON ||
-        (env.GA4_SERVICE_ACCOUNT_BASE64 && Buffer.from(env.GA4_SERVICE_ACCOUNT_BASE64,"base64").toString("utf8")) ||
+        (env.GA4_SERVICE_ACCOUNT_BASE64 &&
+          Buffer.from(env.GA4_SERVICE_ACCOUNT_BASE64.trim(), "base64").toString("utf8")) ||
         (await readFile(env.GA4_SERVICE_ACCOUNT_FILE, "utf8")),
     );
     if (
